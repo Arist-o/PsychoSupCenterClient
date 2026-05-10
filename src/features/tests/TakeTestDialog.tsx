@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography, Box, RadioGroup, FormControlLabel, Radio, LinearProgress, CircularProgress } from '@mui/material';
 import { useMutation } from '@tanstack/react-query';
 import agent from '../../lib/api/agent';
@@ -27,18 +27,37 @@ export default function TakeTestDialog({ test, open, onClose, appointmentId, onC
     const [step, setStep] = useState(0);
     const [answers, setAnswers] = useState<Record<number, number>>({});
 
+    const storageKey = `test_progress_${test?.id || 'default'}`;
+
+    useEffect(() => {
+        if (open) {
+            const saved = localStorage.getItem(storageKey);
+            if (saved) {
+                const { step: s, answers: a } = JSON.parse(saved);
+                setStep(s);
+                setAnswers(a);
+            }
+        }
+    }, [open, storageKey]);
+
+    useEffect(() => {
+        if (open && Object.keys(answers).length > 0) {
+            localStorage.setItem(storageKey, JSON.stringify({ step, answers }));
+        }
+    }, [step, answers, open, storageKey]);
+
     const createTestMutation = useMutation({
         mutationFn: (score: number) => agent.PsychologicalTests.create({
             appointmentId: appointmentId || "00000000-0000-0000-0000-000000000000",
-            testType: test.type,
+            testType: test.type || test.name,
             resultJson: JSON.stringify(answers),
             scoreTotal: score
         }),
         onSuccess: () => {
             toast.success("Test completed and saved.");
+            localStorage.removeItem(storageKey);
             onComplete();
             onClose();
-            // reset state
             setStep(0);
             setAnswers({});
         },
@@ -53,7 +72,6 @@ export default function TakeTestDialog({ test, open, onClose, appointmentId, onC
         if (step < phq9Questions.length - 1) {
             setStep(step + 1);
         } else {
-            // calculate score
             const score = Object.values(answers).reduce((a, b) => a + b, 0);
             createTestMutation.mutate(score);
         }

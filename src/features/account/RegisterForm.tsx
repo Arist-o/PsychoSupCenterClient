@@ -1,4 +1,4 @@
-import { Box, Card, CardContent, TextField, Button, Typography, Link, Grid, CircularProgress, InputAdornment } from '@mui/material';
+import { Box, Card, CardContent, TextField, Button, Typography, Link, Grid, CircularProgress, InputAdornment, MenuItem } from '@mui/material';
 import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
@@ -12,6 +12,7 @@ import { z } from 'zod';
 import { useAuth } from '../../lib/hooks/useAuth';
 import { observer } from 'mobx-react-lite';
 import { useNavigate } from 'react-router';
+import { PatientType } from '../../lib/api/types';
 
 const registerSchema = z.object({
     firstName: z.string().min(1, 'First name is required'),
@@ -20,7 +21,8 @@ const registerSchema = z.object({
     password: z.string()
         .min(6, 'Password must be at least 6 characters')
         .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$/, 'Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character'),
-    role: z.enum(['Patient', 'Doctor'])
+    role: z.enum(['Patient', 'Doctor']),
+    patientType: z.number().optional()
 });
 
 type RegisterFormValues = z.infer<typeof registerSchema>;
@@ -30,6 +32,12 @@ const roles = [
     { value: 'Doctor', label: 'Doctor', description: 'Offer professional mental health care', icon: <LocalHospitalIcon sx={{ fontSize: 32 }} /> },
 ] as const;
 
+const patientTypes = [
+    { value: PatientType.Standard, label: 'Standard' },
+    { value: PatientType.Military, label: 'Military' },
+    { value: PatientType.Child, label: 'Child' },
+];
+
 export default observer(function RegisterForm() {
     const { registerMutation } = useAuth();
     const navigate = useNavigate();
@@ -38,14 +46,18 @@ export default observer(function RegisterForm() {
         resolver: zodResolver(registerSchema),
         mode: 'onTouched',
         defaultValues: {
-            role: 'Patient'
+            role: 'Patient',
+            patientType: PatientType.Standard
         }
     });
 
     const selectedRole = watch('role');
 
     const onSubmit = (data: RegisterFormValues) => {
-        registerMutation.mutate(data);
+        // If doctor, patientType should be ignored or sent as undefined
+        const submitData = { ...data };
+        if (submitData.role === 'Doctor') delete submitData.patientType;
+        registerMutation.mutate(submitData);
     };
 
     return (
@@ -110,6 +122,23 @@ export default observer(function RegisterForm() {
                     </Box>
 
                     <Box component="form" onSubmit={handleSubmit(onSubmit)} sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+                        {selectedRole === 'Patient' && (
+                            <TextField
+                                select
+                                label="Patient Type"
+                                defaultValue={PatientType.Standard}
+                                {...register('patientType', { valueAsNumber: true })}
+                                fullWidth
+                                sx={{ mb: 1 }}
+                            >
+                                {patientTypes.map((option) => (
+                                    <MenuItem key={option.value} value={option.value}>
+                                        {option.label}
+                                    </MenuItem>
+                                ))}
+                            </TextField>
+                        )}
+
                         <Grid container spacing={2}>
                             <Grid item xs={12} sm={6}>
                                 <TextField

@@ -115,7 +115,7 @@ export default function ProfileSettings() {
                 accept="image/*"
               />
               <Avatar 
-                src={currentUser?.avatar} 
+                src={currentUser?.photoUrl} 
                 sx={{ 
                   width: 100, 
                   height: 100, 
@@ -129,7 +129,7 @@ export default function ProfileSettings() {
                 {uploadPhotoMutation.isPending ? (
                   <CircularProgress size={40} color="inherit" />
                 ) : (
-                  `${currentUser?.firstName?.[0] || ''}${currentUser?.lastName?.[0] || ''}`
+                  `${currentUser?.firstName?.[0] || ''}${currentUser?.lastName?.[0] || ''}`.toUpperCase()
                 )}
               </Avatar>
               <IconButton 

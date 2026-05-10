@@ -42,6 +42,7 @@ export default function TopHeader() {
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [notiAnchor, setNotiAnchor] = useState<null | HTMLElement>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   // Fallback for dev UI before API is fully returning the correct User DTO structure
@@ -98,16 +99,45 @@ export default function TopHeader() {
         <Box sx={{ flex: isMobile ? 1 : 'initial' }} />
 
         {/* Notifications */}
-        <IconButton size="small" sx={{ color: 'text.secondary' }}>
+        <IconButton size="small" sx={{ color: 'text.secondary' }} onClick={(e) => setNotiAnchor(e.currentTarget)}>
           <Badge badgeContent={3} color="error">
             <NotificationsOutlinedIcon />
           </Badge>
         </IconButton>
 
+        <Menu
+          anchorEl={notiAnchor}
+          open={Boolean(notiAnchor)}
+          onClose={() => setNotiAnchor(null)}
+          slotProps={{ paper: { sx: { borderRadius: 3, minWidth: 280, mt: 1, p: 1 } } }}
+        >
+          <Typography variant="subtitle2" sx={{ px: 2, py: 1, fontWeight: 700 }}>Notifications</Typography>
+          <Divider sx={{ mb: 1 }} />
+          <MenuItem onClick={() => setNotiAnchor(null)}>
+            <Box>
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>New message from Dr. Smith</Typography>
+              <Typography variant="caption" color="text.secondary">2 minutes ago</Typography>
+            </Box>
+          </MenuItem>
+          <MenuItem onClick={() => setNotiAnchor(null)}>
+            <Box>
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>Appointment confirmed</Typography>
+              <Typography variant="caption" color="text.secondary">1 hour ago</Typography>
+            </Box>
+          </MenuItem>
+          <MenuItem onClick={() => setNotiAnchor(null)}>
+            <Box>
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>Test results available</Typography>
+              <Typography variant="caption" color="text.secondary">Yesterday</Typography>
+            </Box>
+          </MenuItem>
+          <Button fullWidth size="small" sx={{ mt: 1 }}>View all</Button>
+        </Menu>
+
         {/* Avatar / User menu */}
         <IconButton onClick={(e) => setAnchorEl(e.currentTarget)} sx={{ p: 0.5 }}>
           <Avatar
-            src={user.avatar}
+            src={user.photoUrl}
             sx={{ width: 36, height: 36, bgcolor: 'primary.main', fontSize: '0.875rem' }}
           >
             {user.firstName?.[0]}{user.lastName?.[0]}
@@ -134,9 +164,6 @@ export default function TopHeader() {
           <Divider />
           <MenuItem onClick={() => { navigate('/profile'); setAnchorEl(null); }}>
             <AccountCircleIcon sx={{ mr: 1, fontSize: 20 }} /> Profile Settings
-          </MenuItem>
-          <MenuItem onClick={() => { navigate('/profile'); setAnchorEl(null); }}>
-            <SettingsIcon sx={{ mr: 1, fontSize: 20 }} /> Settings
           </MenuItem>
           <Divider />
           <MenuItem onClick={handleLogout} sx={{ color: 'error.main' }}>

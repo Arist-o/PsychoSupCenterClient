@@ -5,6 +5,11 @@ export interface User {
     token?: string;
     refreshToken?: string;
     roles?: string[];
+    photoUrl?: string;
+    firstName?: string;
+    lastName?: string;
+    patientProfileId?: string;
+    doctorProfileId?: string;
 }
 
 export interface AuthResponseDto {
@@ -16,10 +21,12 @@ export interface AuthResponseDto {
 export interface UserResponseDto extends User {}
 
 export interface RegisterUserCommand {
-    userName: string;
     email: string;
     password: string;
     role: string;
+    firstName: string;
+    lastName: string;
+    patientType?: number;
 }
 
 export interface LoginUserCommand {
@@ -42,8 +49,10 @@ export interface ChangePasswordDto {
 }
 
 export interface UpdateUserDto {
-    userName?: string;
+    firstName?: string;
+    lastName?: string;
     email?: string;
+    phone?: string;
 }
 
 export interface AppointmentResponseDto {
@@ -65,6 +74,7 @@ export interface CreateAppointmentDto {
     patientProfileId: string;
     doctorProfileId: string;
     doctorServiceId: string;
+    notes?: string;
 }
 
 export interface UpdateAppointmentDto {
@@ -184,7 +194,6 @@ export interface DoctorSpecializationResponseDto {
 
 export interface CreateDoctorSpecializationDto {
     name: string;
-    description: string;
 }
 
 export interface AssignSpecializationDto {
@@ -222,18 +231,21 @@ export interface PatientProfileResponseDto {
     firstName: string;
     lastName: string;
     dateOfBirth: string;
+    patientType: number;
 }
 
 export interface CreatePatientProfileDto {
     firstName: string;
     lastName: string;
     dateOfBirth: string;
+    patientType: number;
 }
 
 export interface UpdatePatientProfileDto {
     firstName: string;
     lastName: string;
     dateOfBirth: string;
+    patientType: number;
 }
 
 export interface PsychologicalTestResponseDto {
@@ -244,8 +256,10 @@ export interface PsychologicalTestResponseDto {
 }
 
 export interface CreatePsychologicalTestDto {
-    name: string;
-    description: string;
+    appointmentId: string;
+    testType: string;
+    resultJson: string;
+    scoreTotal: number;
 }
 
 export interface UpdatePsychologicalTestDto {
@@ -268,11 +282,19 @@ export interface CreateReviewDto {
     patientProfileId: string;
     rating: number;
     comment: string;
+    appointmentId?: string;
+    isAnonymous?: boolean;
 }
 
 export interface UpdateReviewDto {
     rating: number;
     comment: string;
+}
+
+export enum PatientType {
+    Standard = 0,
+    Military = 1,
+    Child = 2
 }
 
 export enum DoctorStatus {
