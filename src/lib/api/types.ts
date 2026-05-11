@@ -27,6 +27,7 @@ export interface RegisterUserCommand {
     firstName: string;
     lastName: string;
     patientType?: number;
+    phoneNumber?: string;
 }
 
 export interface LoginUserCommand {
@@ -209,6 +210,7 @@ export interface DoctorProfileResponseDto {
     bio: string;
     status: string;
     averageRating: number;
+    photoUrl?: string;
     specializations: DoctorSpecializationResponseDto[];
     services: DoctorServiceResponseDto[];
 }

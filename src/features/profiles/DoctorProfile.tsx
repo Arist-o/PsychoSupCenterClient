@@ -90,7 +90,7 @@ export default function DoctorProfile() {
       <Card elevation={1} sx={{ borderRadius: 4, mb: 3, background: 'linear-gradient(135deg, #EEF5FD 0%, #F9F9FB 100%)' }}>
         <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
           <Box sx={{ display: 'flex', gap: { xs: 2, sm: 4 }, alignItems: 'flex-start', flexWrap: { xs: 'wrap', sm: 'nowrap' } }}>
-            <Avatar src={doctor.avatar} sx={{ width: { xs: 96, sm: 120 }, height: { xs: 96, sm: 120 }, border: '4px solid white', boxShadow: '0 4px 20px rgba(74,144,226,0.2)' }} />
+            <Avatar src={doctor.photoUrl} sx={{ width: { xs: 96, sm: 120 }, height: { xs: 96, sm: 120 }, border: '4px solid white', boxShadow: '0 4px 20px rgba(74,144,226,0.2)' }} />
             <Box sx={{ flex: 1, minWidth: 0 }}>
               <Typography variant="h4" sx={{ fontWeight: 700 }}>
                 Dr. {doctor.firstName} {doctor.lastName}

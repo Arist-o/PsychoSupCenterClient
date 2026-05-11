@@ -155,7 +155,7 @@ export default function TopHeader() {
               {user.firstName} {user.lastName}
             </Typography>
             <Chip
-              label={user.role || 'User'}
+              label={user.roles?.[0] || 'User'}
               size="small"
               color={roleColors[currentRole]}
               sx={{ mt: 0.5, textTransform: 'capitalize' }}

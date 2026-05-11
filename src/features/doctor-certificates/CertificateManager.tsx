@@ -27,6 +27,9 @@ export default function CertificateManager({ doctorProfileId }: { doctorProfileI
             setName('');
             setIssuer('');
             setDate('');
+        },
+        onError: () => {
+            toast.error('Failed to add certificate.');
         }
     });
 
@@ -35,6 +38,9 @@ export default function CertificateManager({ doctorProfileId }: { doctorProfileI
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['certificates'] });
             toast.success('Certificate removed.');
+        },
+        onError: () => {
+            toast.error('Failed to remove certificate.');
         }
     });
 

@@ -47,12 +47,15 @@ export default function TakeTestDialog({ test, open, onClose, appointmentId, onC
     }, [step, answers, open, storageKey]);
 
     const createTestMutation = useMutation({
-        mutationFn: (score: number) => agent.PsychologicalTests.create({
-            appointmentId: appointmentId || "00000000-0000-0000-0000-000000000000",
-            testType: test.type || test.name,
-            resultJson: JSON.stringify(answers),
-            scoreTotal: score
-        }),
+        mutationFn: (score: number) => {
+            if (!appointmentId) throw new Error("Appointment ID is missing");
+            return agent.PsychologicalTests.create({
+                appointmentId: appointmentId,
+                testType: test.type || test.name,
+                resultJson: JSON.stringify(answers),
+                scoreTotal: score
+            });
+        },
         onSuccess: () => {
             toast.success("Test completed and saved.");
             localStorage.removeItem(storageKey);

@@ -33,6 +33,9 @@ export default function ScheduleSettings({ doctorProfileId }: { doctorProfileId:
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['availabilities'] });
             toast.success('Availability added.');
+        },
+        onError: () => {
+            toast.error('Failed to add availability.');
         }
     });
 
@@ -41,6 +44,9 @@ export default function ScheduleSettings({ doctorProfileId }: { doctorProfileId:
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['availabilities'] });
             toast.success('Availability removed.');
+        },
+        onError: () => {
+            toast.error('Failed to remove availability.');
         }
     });
 

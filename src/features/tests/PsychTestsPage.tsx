@@ -8,8 +8,10 @@ import AssessmentIcon from '@mui/icons-material/Assessment';
 import ChatIcon from '@mui/icons-material/Chat';
 import { useAuth } from '../../lib/hooks/useAuth';
 import { useTests } from '../../lib/hooks/useTests';
+import { useAppointments } from '../../lib/hooks/useAppointments';
 import { useNavigate } from 'react-router';
 import TakeTestDialog from './TakeTestDialog';
+import { toast } from 'react-toastify';
 
 // Fallback mock data since the backend structure for tests might not be fully seeded
 const mockTests = [
@@ -56,11 +58,12 @@ export default function PsychTestsPage() {
   
   const patientProfileId = currentUser?.patientProfileId || currentUser?.id; 
   const { allTestsQuery, patientTestsQuery } = useTests(patientProfileId);
+  const { patientAppointmentsQuery } = useAppointments(patientProfileId);
 
   const [resultTest, setResultTest] = useState<any | null>(null);
   const [takeTest, setTakeTest] = useState<any | null>(null);
 
-  if (allTestsQuery.isLoading || patientTestsQuery.isLoading) return <CircularProgress />;
+  if (allTestsQuery.isLoading || patientTestsQuery.isLoading || patientAppointmentsQuery.isLoading) return <CircularProgress />;
 
   // Merge mock with patient completed tests
   const patientTests = patientTestsQuery.data || [];
@@ -75,6 +78,17 @@ export default function PsychTestsPage() {
       }
       return mock;
   });
+
+  const appointments = patientAppointmentsQuery?.data || [];
+  const validAppointment = appointments.find((a: any) => a.status === 'Scheduled' || a.status === 'Completed');
+
+  const handleTakeTest = (test: any) => {
+      if (!validAppointment) {
+          toast.error('Для проходження тесту необхідно мати хоча б один активний або завершений запис до лікаря.');
+          return;
+      }
+      setTakeTest({ ...test, appointmentId: validAppointment.id });
+  };
 
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
@@ -136,7 +150,7 @@ export default function PsychTestsPage() {
                 )}
 
                 <Box sx={{ display: 'flex', gap: 1 }}>
-                  <Button variant="contained" fullWidth onClick={() => setTakeTest(test)}>
+                  <Button variant="contained" fullWidth onClick={() => handleTakeTest(test)}>
                     {test.previousScore !== undefined ? 'Retake' : 'Take Test'}
                   </Button>
                   {test.previousScore !== undefined && (
@@ -160,6 +174,7 @@ export default function PsychTestsPage() {
             test={takeTest} 
             open={!!takeTest} 
             onClose={() => setTakeTest(null)} 
+            appointmentId={takeTest.appointmentId}
             onComplete={() => patientTestsQuery.refetch()} 
         />
       )}

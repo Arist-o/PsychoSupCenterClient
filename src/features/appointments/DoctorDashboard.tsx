@@ -9,6 +9,7 @@ import { useAppointments } from '../../lib/hooks/useAppointments';
 import { useNavigate } from 'react-router';
 import ScheduleSettings from '../doctor-availabilities/ScheduleSettings';
 import CertificateManager from '../doctor-certificates/CertificateManager';
+import DoctorServicesManager from '../doctor-services/DoctorServicesManager';
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -125,12 +126,17 @@ export default function DoctorDashboard() {
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
             <Card elevation={1} sx={{ borderRadius: 4 }}>
               <CardContent sx={{ p: 3 }}>
-                <ScheduleSettings doctorProfileId={doctorProfileId} />
+                <ScheduleSettings doctorProfileId={doctorProfileId!} />
               </CardContent>
             </Card>
             <Card elevation={1} sx={{ borderRadius: 4 }}>
               <CardContent sx={{ p: 3 }}>
-                <CertificateManager doctorProfileId={doctorProfileId} />
+                <CertificateManager doctorProfileId={doctorProfileId!} />
+              </CardContent>
+            </Card>
+            <Card elevation={1} sx={{ borderRadius: 4 }}>
+              <CardContent sx={{ p: 3 }}>
+                <DoctorServicesManager doctorProfileId={doctorProfileId!} />
               </CardContent>
             </Card>
           </Box>

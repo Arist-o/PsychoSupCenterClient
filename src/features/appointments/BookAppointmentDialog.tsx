@@ -68,7 +68,7 @@ export default function BookAppointmentDialog({ doctor, open, onClose }: { docto
     <Dialog open={open} onClose={onClose} fullScreen={fullScreen} maxWidth="sm" fullWidth>
       <DialogTitle sx={{ pb: 1 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-          <Avatar src={doctor.avatar} sx={{ width: 44, height: 44 }} />
+          <Avatar src={doctor.photoUrl} sx={{ width: 44, height: 44 }} />
           <Box>
             <Typography variant="body1" sx={{ fontWeight: 700 }}>Dr. {doctor.firstName} {doctor.lastName}</Typography>
           </Box>

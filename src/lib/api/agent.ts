@@ -48,7 +48,9 @@ axios.interceptors.response.use(response => {
                         modalStateErrors.push(data.errors[key])
                     }
                 }
-                throw modalStateErrors.flat();
+                const errors = modalStateErrors.flat();
+                errors.forEach(err => toast.error(err as string));
+                throw errors;
             } else {
                 toast.error(data);
             }

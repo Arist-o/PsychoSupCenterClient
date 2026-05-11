@@ -142,7 +142,7 @@ function DoctorCard({ doctor, onBook, onViewProfile }: { doctor: any, onBook: ()
     <Card elevation={1} sx={{ borderRadius: 4, height: '100%', display: 'flex', flexDirection: 'column' }}>
       <CardContent sx={{ p: 3, flex: 1, display: 'flex', flexDirection: 'column' }}>
         <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start', mb: 2 }}>
-          <Avatar src={doctor.avatar} sx={{ width: 72, height: 72, border: '3px solid', borderColor: 'primary.light' }} />
+          <Avatar src={doctor.photoUrl} sx={{ width: 72, height: 72, border: '3px solid', borderColor: 'primary.light' }} />
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography variant="body1" sx={{ fontWeight: 700 }} noWrap>
               Dr. {doctor.firstName} {doctor.lastName}

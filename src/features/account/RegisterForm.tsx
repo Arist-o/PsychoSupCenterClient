@@ -1,12 +1,13 @@
 import { Box, Card, CardContent, TextField, Button, Typography, Link, Grid, CircularProgress, InputAdornment, MenuItem } from '@mui/material';
 import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
+import PhoneOutlinedIcon from '@mui/icons-material/PhoneOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
 import SentimentSatisfiedAltIcon from '@mui/icons-material/SentimentSatisfiedAlt';
 import PsychologyIcon from '@mui/icons-material/Psychology';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useAuth } from '../../lib/hooks/useAuth';
@@ -22,7 +23,8 @@ const registerSchema = z.object({
         .min(6, 'Password must be at least 6 characters')
         .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$/, 'Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character'),
     role: z.enum(['Patient', 'Doctor']),
-    patientType: z.number().optional()
+    patientType: z.number().optional(),
+    phoneNumber: z.string().optional()
 });
 
 type RegisterFormValues = z.infer<typeof registerSchema>;
@@ -123,20 +125,25 @@ export default observer(function RegisterForm() {
 
                     <Box component="form" onSubmit={handleSubmit(onSubmit)} sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
                         {selectedRole === 'Patient' && (
-                            <TextField
-                                select
-                                label="Patient Type"
-                                defaultValue={PatientType.Standard}
-                                {...register('patientType', { valueAsNumber: true })}
-                                fullWidth
-                                sx={{ mb: 1 }}
-                            >
-                                {patientTypes.map((option) => (
-                                    <MenuItem key={option.value} value={option.value}>
-                                        {option.label}
-                                    </MenuItem>
-                                ))}
-                            </TextField>
+                            <Controller
+                                name="patientType"
+                                control={control}
+                                render={({ field }) => (
+                                    <TextField
+                                        {...field}
+                                        select
+                                        label="Patient Type"
+                                        fullWidth
+                                        sx={{ mb: 1 }}
+                                    >
+                                        {patientTypes.map((option) => (
+                                            <MenuItem key={option.value} value={option.value}>
+                                                {option.label}
+                                            </MenuItem>
+                                        ))}
+                                    </TextField>
+                                )}
+                            />
                         )}
 
                         <Grid container spacing={2}>
@@ -164,6 +171,18 @@ export default observer(function RegisterForm() {
                                 />
                             </Grid>
                         </Grid>
+                        <TextField
+                            {...register('phoneNumber')}
+                            label="Phone Number"
+                            error={!!errors.phoneNumber}
+                            helperText={errors.phoneNumber?.message}
+                            slotProps={{
+                                input: {
+                                    startAdornment: <InputAdornment position="start"><PhoneOutlinedIcon sx={{ color: 'text.secondary', fontSize: 20 }} /></InputAdornment>
+                                }
+                            }}
+                            fullWidth
+                        />
                         <TextField
                             {...register('email')}
                             label="Email address"
