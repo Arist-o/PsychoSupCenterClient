@@ -11,7 +11,7 @@ import { useNavigate } from 'react-router';
 import { useAuth } from '../../lib/hooks/useAuth';
 import { useStore } from '../../lib/stores/store';
 import { observer } from 'mobx-react-lite';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import agent from '../../lib/api/agent';
 
 export default observer(function ChatScreen() {
@@ -20,6 +20,7 @@ export default observer(function ChatScreen() {
   const navigate = useNavigate();
   const { userQuery } = useAuth();
   const { chatStore } = useStore();
+  const queryClient = useQueryClient();
   const currentUser = userQuery.data;
 
   // React Query for fetching chat rooms
@@ -33,22 +34,41 @@ export default observer(function ChatScreen() {
   const [input, setInput] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
+  // Invalidate chat rooms query when a message is sent or received
+  useEffect(() => {
+      if (chatStore.messageUpdateTracker > 0) {
+          queryClient.invalidateQueries({ queryKey: ['chatRooms'] });
+      }
+  }, [chatStore.messageUpdateTracker, queryClient]);
+
   // Connect/Disconnect SignalR on room change
   useEffect(() => {
+      chatStore.setActiveRoomId(selectedRoom?.id || null);
       chatStore.clearMessages();
+      
       if (selectedRoom) {
+          chatStore.joinRoom(selectedRoom.id);
           // Fetch initial messages
           agent.Chat.getMessages(selectedRoom.id, 1, 100)
               .then(messages => {
-                  const sorted = messages.sort((a, b) => new Date(a.sentAt || a.timestamp).getTime() - new Date(b.sentAt || b.timestamp).getTime());
+                  const sorted = messages.sort((a, b) => new Date(a.sentAt).getTime() - new Date(b.sentAt).getTime());
                   chatStore.setMessages(sorted);
                   
-                  // Optionally mark as read
-                  agent.Chat.MarkAsRead?.(selectedRoom.id).catch(() => {});
+                  // Mark as read immediately upon opening
+                  agent.Chat.MarkAsRead?.(selectedRoom.id).then(() => {
+                      queryClient.invalidateQueries({ queryKey: ['chatRooms'] });
+                  }).catch(() => {});
               })
               .catch(err => console.log('Error fetching messages: ', err));
       }
-  }, [selectedRoom, chatStore]);
+      
+      return () => {
+          if (selectedRoom) {
+              chatStore.leaveRoom(selectedRoom.id);
+          }
+          chatStore.setActiveRoomId(null);
+      };
+  }, [selectedRoom, chatStore, queryClient]);
 
   // Scroll to bottom on new messages
   useEffect(() => {
@@ -161,7 +181,7 @@ export default observer(function ChatScreen() {
                           )}
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 0.25, justifyContent: 'flex-end' }}>
                             <Typography variant="caption" sx={{ opacity: 0.7, fontSize: '0.65rem' }}>
-                              {msg.timestamp || new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                              {msg.timestamp || msg.sentAt ? new Date(msg.timestamp || msg.sentAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
                             </Typography>
                           </Box>
                         </Box>

@@ -2,14 +2,21 @@ import { HubConnection, HubConnectionBuilder, LogLevel } from "@microsoft/signal
 import { makeAutoObservable, runInAction } from "mobx";
 import { store } from "./store";
 import { toast } from "react-toastify";
+import agent from "../api/agent";
 
 export default class ChatStore {
     messages: any[] = [];
     hubConnection: HubConnection | null = null;
     connectedRooms: Set<string> = new Set();
+    activeRoomId: string | null = null;
+    messageUpdateTracker: number = 0;
 
     constructor() {
         makeAutoObservable(this);
+    }
+
+    setActiveRoomId = (roomId: string | null) => {
+        this.activeRoomId = roomId;
     }
 
     createHubConnection = () => {
@@ -27,24 +34,40 @@ export default class ChatStore {
 
             this.hubConnection.start().catch(error => console.log('Error establishing the connection: ', error));
 
+            this.hubConnection.onreconnected(() => {
+                if (this.activeRoomId) {
+                    // Refetch messages when connection is restored to avoid missing anything
+                    agent.Chat.getMessages(this.activeRoomId, 1, 100).then(messages => {
+                        const sorted = messages.sort((a, b) => new Date(a.sentAt).getTime() - new Date(b.sentAt).getTime());
+                        runInAction(() => {
+                            this.setMessages(sorted);
+                        });
+                    }).catch(err => console.log(err));
+                }
+            });
+
             this.hubConnection.on('ReceiveMessage', (message: any) => {
                 runInAction(() => {
-                    // Only add to messages if we are viewing this specific room (filtering can happen in UI, but here we assume messages[] is for the active room)
-                    // Wait, if messages[] is for the active room, we shouldn't push unless the message matches the active room.
-                    // We will rely on ChatScreen to filter or we just push.
-                    // For now, let's just push and we can filter in UI.
-                    this.messages.push(message);
+                    this.messageUpdateTracker++;
+                    // Only add to messages if we are viewing this specific room
+                    if (message.chatRoomId === this.activeRoomId) {
+                        this.messages.push(message);
+                        
+                        // Automatically mark as read if we are actively viewing it
+                        agent.Chat.MarkAsRead?.(message.chatRoomId).catch(() => {});
+                    }
                 });
                 
-                // Show toast if message is not from current user
+                // Show toast if message is not from current user and we are NOT in the active room
                 const currentUserId = store.userStore.user?.id;
-                if (message.senderId !== currentUserId) {
+                if (message.senderId !== currentUserId && message.chatRoomId !== this.activeRoomId) {
                     toast.info(`New message from ${message.senderName}: ${message.content || 'File attached'}`);
                 }
             });
             
             this.hubConnection.on('MessageDeleted', (messageId: string) => {
                 runInAction(() => {
+                    this.messageUpdateTracker++;
                     this.messages = this.messages.filter(m => m.id !== messageId);
                 });
             });
@@ -71,6 +94,7 @@ export default class ChatStore {
         this.hubConnection?.stop().catch(error => console.log('Error stopping connection: ', error));
         this.hubConnection = null;
         this.connectedRooms.clear();
+        this.activeRoomId = null;
     }
 
     clearMessages = () => {
@@ -85,10 +109,12 @@ export default class ChatStore {
         try {
             await this.hubConnection?.invoke('SendMessage', { 
                 chatRoomId: roomId, 
+                senderId: "00000000-0000-0000-0000-000000000000",
                 content, 
-                type,
+                type: type === 'Text' ? 0 : type === 'System' ? 1 : 2,
                 photoUrl 
             });
+            runInAction(() => this.messageUpdateTracker++);
         } catch (error) {
             console.log(error);
         }

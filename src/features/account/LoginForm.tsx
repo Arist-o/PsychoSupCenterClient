@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { useAuth } from '../../lib/hooks/useAuth';
 import { observer } from 'mobx-react-lite';
 import { useNavigate } from 'react-router';
+import { toast } from 'react-toastify';
 
 const loginSchema = z.object({
     email: z.string().email('Invalid email address'),

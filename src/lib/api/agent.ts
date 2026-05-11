@@ -137,7 +137,8 @@ const Chat = {
     createRoom: (room: CreateChatRoomDto) => requests.post<ChatRoomResponseDto>('/Chat/rooms', room),
     deleteRoom: (id: string) => requests.del<boolean>(`/Chat/rooms/${id}`),
     getMessages: (roomId: string, page = 1, pageSize = 50) => 
-        requests.get<ChatMessageResponseDto[]>(`/Chat/rooms/${roomId}/messages?page=${page}&pageSize=${pageSize}`)
+        requests.get<ChatMessageResponseDto[]>(`/Chat/rooms/${roomId}/messages?page=${page}&pageSize=${pageSize}`),
+    MarkAsRead: (roomId: string) => requests.post<boolean>(`/Chat/rooms/${roomId}/read`, {})
 }
 
 const DoctorAvailabilities = {
