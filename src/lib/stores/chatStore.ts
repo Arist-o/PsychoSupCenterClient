@@ -14,7 +14,9 @@ export default class ChatStore {
 
     createHubConnection = () => {
         if (store.commonStore.token && !this.hubConnection) {
-            const baseUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5162';
+            let baseUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5162';
+            if (baseUrl.endsWith('/')) baseUrl = baseUrl.slice(0, -1);
+            
             this.hubConnection = new HubConnectionBuilder()
                 .withUrl(`${baseUrl}/hubs/chat`, {
                     accessTokenFactory: () => store.commonStore.token!

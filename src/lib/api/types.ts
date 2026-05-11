@@ -13,9 +13,15 @@ export interface User {
 }
 
 export interface AuthResponseDto {
-    token: string;
+    accessToken: string;
     refreshToken: string;
-    user: User;
+    userId: string;
+    email: string;
+    firstName: string;
+    lastName: string;
+    role: string;
+    doctorProfileId?: string;
+    patientProfileId?: string;
 }
 
 export interface UserResponseDto extends User {}
@@ -165,7 +171,7 @@ export interface UpdateDoctorCertificateDto {
 export interface DoctorServiceResponseDto {
     id: string;
     doctorProfileId: string;
-    name: string;
+    serviceName: string;
     description: string;
     price: number;
     durationMinutes: number;
@@ -173,14 +179,14 @@ export interface DoctorServiceResponseDto {
 }
 
 export interface CreateDoctorServiceDto {
-    name: string;
+    serviceName: string;
     description: string;
     price: number;
     durationMinutes: number;
 }
 
 export interface UpdateDoctorServiceDto {
-    name: string;
+    serviceName: string;
     description: string;
     price: number;
     durationMinutes: number;
@@ -276,6 +282,8 @@ export interface ReviewResponseDto {
     patientName: string;
     rating: number;
     comment: string;
+    appointmentId?: string;
+    isAnonymous: boolean;
     createdAt: string;
 }
 

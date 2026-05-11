@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Dialog, DialogTitle, DialogContent, DialogActions, Stepper, Step, StepLabel, Button, Typography, Box, TextField, Avatar, Checkbox, Grid, useMediaQuery, useTheme, CircularProgress } from '@mui/material';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import { useAppointments } from '../../lib/hooks/useAppointments';
+import { useAppointments, useDoctorServices } from '../../lib/hooks/useAppointments';
 import { toast } from 'react-toastify';
 import { useQuery } from '@tanstack/react-query';
 import agent from '../../lib/api/agent';
@@ -13,6 +13,7 @@ export default function BookAppointmentDialog({ doctor, open, onClose }: { docto
   const fullScreen = useMediaQuery(theme.breakpoints.down('sm'));
   
   const { createAppointmentMutation } = useAppointments();
+  const { servicesQuery } = useDoctorServices(doctor?.id);
 
   const [step, setStep] = useState(0);
   const [selectedService, setSelectedService] = useState<any | null>(null);
@@ -20,10 +21,12 @@ export default function BookAppointmentDialog({ doctor, open, onClose }: { docto
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [notes, setNotes] = useState('');
 
+  const services = servicesQuery.data || doctor.services || [];
+
   const { data: availableSlots, isLoading: isLoadingSlots } = useQuery({
-    queryKey: ['availableSlots', doctor.id, selectedDate?.toISOString().split('T')[0]],
+    queryKey: ['availableSlots', doctor?.id, selectedDate?.toISOString().split('T')[0]],
     queryFn: () => agent.DoctorAvailabilities.getAvailableSlots(doctor.id, selectedDate!.toISOString().split('T')[0]),
-    enabled: !!selectedDate && step === 1
+    enabled: !!selectedDate && step === 1 && !!doctor?.id
   });
 
   const handleNext = () => setStep(s => s + 1);
@@ -51,7 +54,7 @@ export default function BookAppointmentDialog({ doctor, open, onClose }: { docto
         onClose();
       },
       onError: (err) => {
-        toast.error('Failed to book appointment.');
+        // Precise error message is now handled by the interceptor toast
       }
     });
   };
@@ -68,9 +71,9 @@ export default function BookAppointmentDialog({ doctor, open, onClose }: { docto
     <Dialog open={open} onClose={onClose} fullScreen={fullScreen} maxWidth="sm" fullWidth>
       <DialogTitle sx={{ pb: 1 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-          <Avatar src={doctor.photoUrl} sx={{ width: 44, height: 44 }} />
+          <Avatar src={doctor?.photoUrl} sx={{ width: 44, height: 44 }} />
           <Box>
-            <Typography variant="body1" sx={{ fontWeight: 700 }}>Dr. {doctor.firstName} {doctor.lastName}</Typography>
+            <Typography variant="body1" sx={{ fontWeight: 700 }}>Dr. {doctor?.firstName} {doctor?.lastName}</Typography>
           </Box>
         </Box>
         <Stepper activeStep={step} alternativeLabel>
@@ -82,23 +85,28 @@ export default function BookAppointmentDialog({ doctor, open, onClose }: { docto
         {step === 0 && (
           <Box>
             <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>Choose a service</Typography>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-              {(doctor.services || []).map((service: any) => (
-                <Box
-                  key={service.id}
-                  onClick={() => setSelectedService(service)}
-                  sx={{ p: 2, borderRadius: 3, border: '2px solid', borderColor: selectedService?.id === service.id ? 'primary.main' : 'divider', cursor: 'pointer', display: 'flex', justifyContent: 'space-between' }}
-                >
-                  <Box>
-                    <Typography variant="body1" sx={{ fontWeight: 600 }}>{service.name}</Typography>
+            {servicesQuery.isLoading ? (
+              <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}><CircularProgress /></Box>
+            ) : (
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                {services.length === 0 && <Typography color="text.secondary">No services available.</Typography>}
+                {services.map((service: any) => (
+                  <Box
+                    key={service.id}
+                    onClick={() => setSelectedService(service)}
+                    sx={{ p: 2, borderRadius: 3, border: '2px solid', borderColor: selectedService?.id === service.id ? 'primary.main' : 'divider', cursor: 'pointer', display: 'flex', justifyContent: 'space-between' }}
+                  >
+                    <Box>
+                      <Typography variant="body1" sx={{ fontWeight: 600 }}>{service.serviceName}</Typography>
+                    </Box>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <Typography variant="h6" color="primary">₴{service.price}</Typography>
+                      {selectedService?.id === service.id && <CheckCircleIcon color="primary" />}
+                    </Box>
                   </Box>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <Typography variant="h6" color="primary">₴{service.price}</Typography>
-                    {selectedService?.id === service.id && <CheckCircleIcon color="primary" />}
-                  </Box>
-                </Box>
-              ))}
-            </Box>
+                ))}
+              </Box>
+            )}
           </Box>
         )}
 
@@ -161,7 +169,7 @@ export default function BookAppointmentDialog({ doctor, open, onClose }: { docto
             <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>Confirm your appointment</Typography>
             <Box sx={{ p: 2, bgcolor: '#EEF5FD', borderRadius: 3, mb: 2 }}>
               <Typography variant="body2" sx={{ fontWeight: 600 }}>Dr. {doctor.firstName} {doctor.lastName}</Typography>
-              <Typography variant="body2">{selectedService?.name} - ₴{selectedService?.price}</Typography>
+              <Typography variant="body2">{selectedService?.serviceName} - ₴{selectedService?.price}</Typography>
               <Typography variant="body2" color="primary" sx={{ fontWeight: 700 }}>
                 {selectedDate?.toLocaleDateString('en-US')} at {selectedTime}
               </Typography>

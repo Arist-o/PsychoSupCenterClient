@@ -55,8 +55,7 @@ export default function PsychTestsPage() {
   const navigate = useNavigate();
   const { userQuery } = useAuth();
   const currentUser = userQuery.data;
-  
-  const patientProfileId = currentUser?.patientProfileId || currentUser?.id; 
+  const patientProfileId = currentUser?.patientProfileId; 
   const { allTestsQuery, patientTestsQuery } = useTests(patientProfileId);
   const { patientAppointmentsQuery } = useAppointments(patientProfileId);
 

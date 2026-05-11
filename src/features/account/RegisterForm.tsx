@@ -44,21 +44,27 @@ export default observer(function RegisterForm() {
     const { registerMutation } = useAuth();
     const navigate = useNavigate();
 
-    const { register, handleSubmit, setValue, watch, formState: { errors, isValid } } = useForm<RegisterFormValues>({
+    const { register, handleSubmit, setValue, watch, control, formState: { errors, isValid } } = useForm<RegisterFormValues>({
         resolver: zodResolver(registerSchema),
         mode: 'onTouched',
         defaultValues: {
             role: 'Patient',
-            patientType: PatientType.Standard
+            patientType: PatientType.Standard,
+            phoneNumber: ''
         }
     });
 
     const selectedRole = watch('role');
 
     const onSubmit = (data: RegisterFormValues) => {
-        // If doctor, patientType should be ignored or sent as undefined
-        const submitData = { ...data };
-        if (submitData.role === 'Doctor') delete submitData.patientType;
+        // Map PatientType to number and handle roles
+        const submitData: any = {
+            ...data,
+            role: data.role === 'Patient' ? 0 : 1, // UserRole enum: Patient=0, Doctor=1
+            patientType: data.role === 'Patient' ? Number(data.patientType) : undefined,
+            phoneNumber: data.phoneNumber || undefined
+        };
+        
         registerMutation.mutate(submitData);
     };
 

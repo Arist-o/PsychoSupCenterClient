@@ -70,11 +70,11 @@ export default function PatientDashboard() {
   const [ticketAppt, setTicketAppt] = useState<any | null>(null);
   
   const currentUser = userQuery.data;
-  
-  // Using the patientProfileId if it exists in the user DTO, fallback to user.id or mock for now
-  const patientProfileId = currentUser?.patientProfileId || currentUser?.id; 
-  
-  const { patientAppointmentsQuery, cancelAppointmentMutation } = useAppointments(patientProfileId);
+
+  // Real Profile ID from backend
+  const patientProfileId = currentUser?.patientProfileId;
+
+  const { patientAppointmentsQuery } = useAppointments(patientProfileId!);
   const appointments = patientAppointmentsQuery.data || [];
   const upcoming = appointments.filter((a: any) => a.status === 'Scheduled');
 

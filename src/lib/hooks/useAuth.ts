@@ -8,7 +8,7 @@ export function useAuth() {
     const navigate = useNavigate();
     const queryClient = useQueryClient();
 
-    const handleAuthSuccess = (data: any) => {
+    const handleAuthSuccess = (data: AuthResponseDto) => {
         // Backend returns AuthResponseDto
         const token = data.accessToken;
         const user = {
@@ -16,7 +16,9 @@ export function useAuth() {
             email: data.email,
             firstName: data.firstName,
             lastName: data.lastName,
-            role: data.role
+            role: data.role,
+            doctorProfileId: data.doctorProfileId,
+            patientProfileId: data.patientProfileId
         };
 
         if (token) {

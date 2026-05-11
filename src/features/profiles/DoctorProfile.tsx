@@ -30,11 +30,23 @@ export default function DoctorProfile() {
 
   const { doctorQuery } = useDoctor(id || '');
 
+  const { data: availabilities = [], isLoading: loadingAvailabilities } = useQuery({
+      queryKey: ['doctorAvailabilities', id],
+      queryFn: () => agent.DoctorAvailabilities.getByDoctorId(id!),
+      enabled: !!id
+  });
+
   const { data: reviews = [], refetch: refetchReviews } = useQuery({
       queryKey: ['doctorReviews', id],
       queryFn: () => agent.Reviews.getByDoctorId(id!),
       enabled: !!id
   });
+
+  const getAvailabilitiesForDay = (day: string) => {
+      const dayMap: Record<string, number> = { 'Sun': 0, 'Mon': 1, 'Tue': 2, 'Wed': 3, 'Thu': 4, 'Fri': 5, 'Sat': 6 };
+      const targetDay = dayMap[day];
+      return availabilities.filter(a => a.dayOfWeek === targetDay);
+  };
 
   const [rating, setRating] = useState<number | null>(5);
   const [comment, setComment] = useState('');
@@ -43,8 +55,8 @@ export default function DoctorProfile() {
   const createReviewMutation = useMutation({
       mutationFn: () => agent.Reviews.create({
           doctorProfileId: id!,
-          patientProfileId: currentUser?.patientProfileId || currentUser?.id, // Requires actual appointmentId ideally
-          appointmentId: "00000000-0000-0000-0000-000000000000", // Placeholder if not strictly enforced, otherwise need a valid one
+          patientProfileId: currentUser?.patientProfileId!,
+          appointmentId: null,
           rating: rating || 5,
           comment,
           isAnonymous
@@ -67,10 +79,8 @@ export default function DoctorProfile() {
   if (!doctorQuery.data) return <Typography>Doctor not found</Typography>;
 
   const doctor = doctorQuery.data;
-
   const doctorReviews = reviews;
 
-  // Calculate review stats
   const totalReviews = doctorReviews.length;
   const avgRating = totalReviews > 0 ? doctorReviews.reduce((sum, r) => sum + r.rating, 0) / totalReviews : 0;
   const starCounts = [5, 4, 3, 2, 1].map(star => doctorReviews.filter(r => r.rating === star).length);
@@ -147,8 +157,8 @@ export default function DoctorProfile() {
                 {(doctor.services || []).map((service: any) => (
                   <Box key={service.id} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 2, borderRadius: 3, border: '1px solid', borderColor: 'divider', flexWrap: 'wrap', gap: 1 }}>
                     <Box>
-                      <Typography variant="body1" sx={{ fontWeight: 600 }}>{service.name}</Typography>
-                      <Typography variant="body2" color="text.secondary">{service.duration || 60} min session</Typography>
+                      <Typography variant="body1" sx={{ fontWeight: 600 }}>{service.serviceName}</Typography>
+                      <Typography variant="body2" color="text.secondary">{service.durationMinutes || 60} min session</Typography>
                     </Box>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                       <Typography variant="h6" sx={{ fontWeight: 700 }} color="primary">₴{service.price}</Typography>
@@ -165,17 +175,40 @@ export default function DoctorProfile() {
           <Card elevation={1} sx={{ borderRadius: 4 }}>
             <CardContent sx={{ p: 3 }}>
               <Typography variant="h5" sx={{ fontWeight: 700, mb: 3 }}>Weekly Availability</Typography>
-              <Box sx={{ display: 'flex', gap: 1.5, overflowX: 'auto', pb: 1 }}>
-                {DAYS.map(day => (
-                  <Box key={day} sx={{ minWidth: 100, flex: 1 }}>
-                    <Box sx={{ bgcolor: 'primary.main', px: 1.5, py: 1, borderRadius: '12px 12px 0 0', textAlign: 'center' }}>
-                      <Typography variant="body2" sx={{ fontWeight: 700 }} color="white">{day}</Typography>
-                    </Box>
-                    <Box sx={{ border: '1px solid', borderColor: 'divider', borderTop: 'none', borderRadius: '0 0 12px 12px', p: 1, minHeight: 100, display: 'flex', flexDirection: 'column', gap: 0.75 }}>
-                       <Typography variant="caption" color="text.disabled" sx={{ p: 1, textAlign: 'center', display: 'block' }}>See Calendar</Typography>
-                    </Box>
-                  </Box>
-                ))}
+              {loadingAvailabilities ? <CircularProgress /> : (
+                <Box sx={{ display: 'flex', gap: 1.5, overflowX: 'auto', pb: 1 }}>
+                  {DAYS.map(day => {
+                    const daySlots = getAvailabilitiesForDay(day);
+                    return (
+                      <Box key={day} sx={{ minWidth: 120, flex: 1 }}>
+                        <Box sx={{ bgcolor: 'primary.main', px: 1.5, py: 1, borderRadius: '12px 12px 0 0', textAlign: 'center' }}>
+                          <Typography variant="body2" sx={{ fontWeight: 700 }} color="white">{day}</Typography>
+                        </Box>
+                        <Box sx={{ border: '1px solid', borderColor: 'divider', borderTop: 'none', borderRadius: '0 0 12px 12px', p: 1, minHeight: 120, display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+                          {daySlots.length === 0 ? (
+                            <Typography variant="caption" color="text.disabled" sx={{ p: 1, textAlign: 'center', display: 'block' }}>No slots</Typography>
+                          ) : (
+                            daySlots.map(slot => (
+                              <Chip 
+                                key={slot.id} 
+                                label={`${slot.startTime.substring(0, 5)} - ${slot.endTime.substring(0, 5)}`} 
+                                size="small" 
+                                color="primary" 
+                                variant="outlined" 
+                                sx={{ fontSize: '0.7rem' }}
+                              />
+                            ))
+                          )}
+                        </Box>
+                      </Box>
+                    );
+                  })}
+                </Box>
+              )}
+              <Box sx={{ mt: 3, textAlign: 'center' }}>
+                <Button variant="contained" startIcon={<CalendarMonthIcon />} onClick={() => setBookOpen(true)}>
+                  Book Appointment
+                </Button>
               </Box>
             </CardContent>
           </Card>
@@ -236,9 +269,13 @@ export default function DoctorProfile() {
                     <CardContent sx={{ p: 2.5 }}>
                       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                          <Avatar sx={{ width: 36, height: 36, bgcolor: 'primary.light', fontSize: '0.8rem' }}>{review.isAnonymous ? 'A' : (review.patientProfile?.firstName?.[0] || 'U')}</Avatar>
+                          <Avatar sx={{ width: 36, height: 36, bgcolor: 'primary.light', fontSize: '0.8rem' }}>
+                            {review.isAnonymous ? 'A' : (review.patientName?.[0] || 'U')}
+                          </Avatar>
                           <Box>
-                            <Typography variant="body2" sx={{ fontWeight: 600 }}>{review.isAnonymous ? 'Anonymous Patient' : `${review.patientProfile?.firstName} ${review.patientProfile?.lastName}`}</Typography>
+                            <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                              {review.isAnonymous ? 'Anonymous Patient' : review.patientName}
+                            </Typography>
                             <Typography variant="caption" color="text.secondary">{new Date(review.createdAt).toLocaleDateString()}</Typography>
                           </Box>
                         </Box>

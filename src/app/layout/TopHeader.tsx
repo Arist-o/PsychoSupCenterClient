@@ -45,16 +45,18 @@ export default function TopHeader() {
   const [notiAnchor, setNotiAnchor] = useState<null | HTMLElement>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  // Fallback for dev UI before API is fully returning the correct User DTO structure
-  const user = userQuery.data || { firstName: 'Ivan', lastName: 'P', role: 'patient', avatar: undefined };
+  // Get user from query data
+  const user = userQuery.data;
 
-  const currentRole = user.role?.toLowerCase() || 'patient';
+  const currentRole = user?.role?.toLowerCase() || 'patient';
   const navItems = currentRole === 'patient' ? patientNav : currentRole === 'doctor' ? doctorNav : adminNav;
 
   const handleLogout = () => {
     logout();
     setAnchorEl(null);
   };
+
+  if (!user && !userQuery.isLoading) return null; // Or show login button if needed
 
   return (
     <AppBar
@@ -137,10 +139,10 @@ export default function TopHeader() {
         {/* Avatar / User menu */}
         <IconButton onClick={(e) => setAnchorEl(e.currentTarget)} sx={{ p: 0.5 }}>
           <Avatar
-            src={user.photoUrl}
+            src={user?.photoUrl}
             sx={{ width: 36, height: 36, bgcolor: 'primary.main', fontSize: '0.875rem' }}
           >
-            {user.firstName?.[0]}{user.lastName?.[0]}
+            {user?.firstName?.[0]}{user?.lastName?.[0]}
           </Avatar>
         </IconButton>
 
@@ -152,10 +154,10 @@ export default function TopHeader() {
         >
           <Box sx={{ px: 2, py: 1.5 }}>
             <Typography variant="body1" sx={{ fontWeight: 600 }}>
-              {user.firstName} {user.lastName}
+              {user?.firstName} {user?.lastName}
             </Typography>
             <Chip
-              label={user.roles?.[0] || 'User'}
+              label={user?.role || 'User'}
               size="small"
               color={roleColors[currentRole]}
               sx={{ mt: 0.5, textTransform: 'capitalize' }}

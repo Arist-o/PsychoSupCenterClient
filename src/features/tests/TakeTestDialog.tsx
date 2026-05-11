@@ -48,24 +48,31 @@ export default function TakeTestDialog({ test, open, onClose, appointmentId, onC
 
     const createTestMutation = useMutation({
         mutationFn: (score: number) => {
-            if (!appointmentId) throw new Error("Appointment ID is missing");
+            const finalAppointmentId = appointmentId || test.appointmentId;
+            if (!finalAppointmentId) {
+                toast.error("Appointment ID is missing. Cannot save test.");
+                throw new Error("Appointment ID is missing");
+            }
+
             return agent.PsychologicalTests.create({
-                appointmentId: appointmentId,
-                testType: test.type || test.name,
+                appointmentId: finalAppointmentId,
+                testType: test.type || "General",
                 resultJson: JSON.stringify(answers),
                 scoreTotal: score
             });
         },
         onSuccess: () => {
-            toast.success("Test completed and saved.");
+            toast.success("Результати тесту успішно збережено.");
             localStorage.removeItem(storageKey);
             onComplete();
             onClose();
             setStep(0);
             setAnswers({});
         },
-        onError: () => {
-            toast.error("Failed to save test results.");
+        onError: (error: any) => {
+            console.error("Test submission error:", error);
+            const message = error?.response?.data || "Помилка при збереженні результатів тесту.";
+            toast.error(message);
         }
     });
 

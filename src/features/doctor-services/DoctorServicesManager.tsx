@@ -50,7 +50,7 @@ export default function DoctorServicesManager({ doctorProfileId }: { doctorProfi
             return;
         }
         addMutation.mutate({
-            name,
+            serviceName: name,
             description,
             price: Number(price),
             durationMinutes: Number(durationMinutes)
@@ -86,7 +86,7 @@ export default function DoctorServicesManager({ doctorProfileId }: { doctorProfi
                         <Card key={s.id} variant="outlined" sx={{ borderRadius: 2 }}>
                             <CardContent sx={{ p: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                 <Box>
-                                    <Typography variant="body2" sx={{ fontWeight: 700 }}>{s.name}</Typography>
+                                    <Typography variant="body2" sx={{ fontWeight: 700 }}>{s.serviceName}</Typography>
                                     <Typography variant="caption" color="text.secondary">₴{s.price} &bull; {s.durationMinutes} min</Typography>
                                 </Box>
                                 <IconButton color="error" onClick={() => deleteMutation.mutate(s.id)} disabled={deleteMutation.isPending}>

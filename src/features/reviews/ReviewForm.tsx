@@ -31,7 +31,8 @@ export default function ReviewForm({ doctorProfileId, patientProfileId }: { doct
             doctorProfileId,
             patientProfileId,
             rating,
-            comment
+            comment,
+            appointmentId: null
         });
     };
 

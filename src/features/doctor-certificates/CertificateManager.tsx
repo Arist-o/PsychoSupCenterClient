@@ -11,6 +11,7 @@ export default function CertificateManager({ doctorProfileId }: { doctorProfileI
     const [name, setName] = useState('');
     const [issuer, setIssuer] = useState('');
     const [date, setDate] = useState('');
+    const [file, setFile] = useState<File | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const { data: certificates, isLoading } = useQuery({
@@ -19,17 +20,24 @@ export default function CertificateManager({ doctorProfileId }: { doctorProfileI
         enabled: !!doctorProfileId
     });
 
-    const addMutation = useMutation({
-        mutationFn: (data: any) => agent.DoctorCertificates.add(data),
+    const uploadMutation = useMutation({
+        mutationFn: (data: any) => agent.DoctorCertificates.upload(
+            data.doctorProfileId, 
+            data.name, 
+            data.issuer, 
+            data.date, 
+            data.file
+        ),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['certificates'] });
-            toast.success('Certificate added.');
+            toast.success('Certificate uploaded successfully.');
             setName('');
             setIssuer('');
             setDate('');
+            setFile(null);
         },
         onError: () => {
-            toast.error('Failed to add certificate.');
+            toast.error('Failed to upload certificate.');
         }
     });
 
@@ -44,16 +52,17 @@ export default function CertificateManager({ doctorProfileId }: { doctorProfileI
         }
     });
 
-    const handleAdd = () => {
-        if (!name || !issuer || !date) {
-            toast.error('Please fill all fields.');
+    const handleUpload = () => {
+        if (!name || !issuer || !date || !file) {
+            toast.error('Please fill all fields and select a file.');
             return;
         }
-        addMutation.mutate({
+        uploadMutation.mutate({
             doctorProfileId,
             name,
-            issuingOrganization: issuer,
-            issueDate: date
+            issuer,
+            date,
+            file
         });
     };
 
@@ -80,16 +89,22 @@ export default function CertificateManager({ doctorProfileId }: { doctorProfileI
                                 variant="outlined"
                                 fullWidth
                                 component="label"
+                                color={file ? "success" : "primary"}
                                 startIcon={<CloudUploadIcon />}
                                 sx={{ height: '40px' }}
                             >
-                                Upload PDF/Image
-                                <input type="file" hidden accept="image/*,application/pdf" />
+                                {file ? file.name : 'Upload PDF/Image'}
+                                <input 
+                                    type="file" 
+                                    hidden 
+                                    accept="image/*,application/pdf" 
+                                    onChange={e => setFile(e.target.files?.[0] || null)}
+                                />
                             </Button>
                         </Grid>
                         <Grid item xs={12}>
-                            <Button variant="contained" fullWidth onClick={handleAdd} disabled={addMutation.isPending}>
-                                {addMutation.isPending ? <CircularProgress size={24} color="inherit" /> : 'Add Certificate'}
+                            <Button variant="contained" fullWidth onClick={handleUpload} disabled={uploadMutation.isPending}>
+                                {uploadMutation.isPending ? <CircularProgress size={24} color="inherit" /> : 'Upload Certificate'}
                             </Button>
                         </Grid>
                     </Grid>
@@ -102,6 +117,7 @@ export default function CertificateManager({ doctorProfileId }: { doctorProfileI
                         <Box>
                             <Typography variant="body1" sx={{ fontWeight: 700 }}>{cert.name}</Typography>
                             <Typography variant="body2" color="text.secondary">{cert.issuingOrganization} &bull; {new Date(cert.issueDate).toLocaleDateString()}</Typography>
+                            <Button size="small" component="a" href={cert.certificateUrl} target="_blank" rel="noopener noreferrer">View Document</Button>
                         </Box>
                         <IconButton color="error" onClick={() => deleteMutation.mutate(cert.id)}>
                             <DeleteIcon />

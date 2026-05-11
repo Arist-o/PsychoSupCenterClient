@@ -30,7 +30,11 @@ export default observer(function LoginForm() {
     });
 
     const onSubmit = (data: LoginFormValues) => {
-        loginMutation.mutate(data);
+        loginMutation.mutate(data, {
+            onSuccess: () => {
+                toast.success('Вітаємо! Вхід виконано успішно.');
+            }
+        });
     };
 
     return (

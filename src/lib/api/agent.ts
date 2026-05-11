@@ -18,7 +18,7 @@ import {
     UserResponseDto, ChangePasswordDto, UpdateUserDto
 } from './types';
 
-axios.defaults.baseURL = import.meta.env.VITE_API_URL || 'http://localhost:5162/api';
+axios.defaults.baseURL = import.meta.env.VITE_API_URL || 'http://localhost:5162/api/';
 
 const responseBody = <T>(response: AxiosResponse<T>) => response.data;
 
@@ -28,6 +28,31 @@ axios.interceptors.request.use(config => {
     return config;
 });
 
+const extractErrorMessage = (data: any): string[] => {
+    if (!data) return ['An unknown error occurred'];
+    
+    // 1. FluentValidation/ModelState errors (data.errors)
+    if (data.errors) {
+        const modalStateErrors = [];
+        for (const key in data.errors) {
+            if (data.errors[key]) {
+                modalStateErrors.push(data.errors[key]);
+            }
+        }
+        return modalStateErrors.flat() as string[];
+    }
+
+    // 2. ProblemDetails (data.detail) or custom data.message
+    if (data.detail) return [data.detail];
+    if (data.message) return [data.message];
+    if (data.title) return [data.title];
+
+    // 3. Simple string response
+    if (typeof data === 'string') return [data];
+
+    return ['An error occurred while processing your request'];
+};
+
 axios.interceptors.response.use(response => {
     return response;
 }, (error: AxiosError) => {
@@ -35,25 +60,14 @@ axios.interceptors.response.use(response => {
         toast.error('Network error - make sure the backend API is running!');
         return Promise.reject(error);
     }
-    const { data, status, config } = error.response as AxiosResponse;
+    const { data, status } = error.response as AxiosResponse;
+    
+    const errorMessages = extractErrorMessage(data);
+
     switch (status) {
         case 400:
-            if (config.method === 'get' && data?.errors && Object.prototype.hasOwnProperty.call(data.errors, 'id')) {
-                // handle bad guid
-            }
-            if (data?.errors) {
-                const modalStateErrors = [];
-                for (const key in data.errors) {
-                    if (data.errors[key]) {
-                        modalStateErrors.push(data.errors[key])
-                    }
-                }
-                const errors = modalStateErrors.flat();
-                errors.forEach(err => toast.error(err as string));
-                throw errors;
-            } else {
-                toast.error(data);
-            }
+            errorMessages.forEach(err => toast.error(err));
+            if (data?.errors) throw errorMessages; // Re-throw for form handling
             break;
         case 401:
             toast.error('Session expired. Please login again.');
@@ -62,14 +76,16 @@ axios.interceptors.response.use(response => {
             router.navigate('/login');
             break;
         case 403:
-            toast.error('forbidden');
+            toast.error('Access denied - you do not have permission.');
             break;
         case 404:
-            toast.error('Not found');
+            toast.error(errorMessages[0] || 'Resource not found');
             break;
         case 500:
-            toast.error('Server error');
+            toast.error('Server error - please contact support.');
             break;
+        default:
+            errorMessages.forEach(err => toast.error(err));
     }
     return Promise.reject(error);
 });
@@ -82,9 +98,15 @@ const requests = {
     put: <T>(url: string, body: {}) => axios.put<T>(stripSlash(url), body).then(responseBody),
     del: <T>(url: string) => axios.delete<T>(stripSlash(url)).then(responseBody),
     patch: <T>(url: string, body: {}) => axios.patch<T>(stripSlash(url), body).then(responseBody),
-    postForm: <T>(url: string, file: Blob) => {
+    postForm: <T>(url: string, data: Record<string, any>) => {
         let formData = new FormData();
-        formData.append('File', file);
+        for (const key in data) {
+            if (data[key] instanceof Blob || data[key] instanceof File) {
+                formData.append(key, data[key]);
+            } else {
+                formData.append(key, data[key].toString());
+            }
+        }
         return axios.post<T>(stripSlash(url), formData, {
             headers: { 'Content-Type': 'multipart/form-data' }
         }).then(responseBody);

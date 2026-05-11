@@ -9,14 +9,23 @@ import WorkHistoryIcon from '@mui/icons-material/WorkHistory';
 import Breadcrumbs from '@mui/material/Breadcrumbs';
 import { useNavigate } from 'react-router';
 import { useDoctors, useDoctorSpecializations } from '../../lib/hooks/useDoctors';
+import BookAppointmentDialog from '../appointments/BookAppointmentDialog';
 
 export default function DoctorsCatalog() {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [selectedSpec, setSelectedSpec] = useState<string | null>(null);
+  
+  const [selectedDoctorForBooking, setSelectedDoctorForBooking] = useState<any | null>(null);
+  const [bookOpen, setBookOpen] = useState(false);
 
   const { doctorsQuery } = useDoctors();
   const { specializationsQuery } = useDoctorSpecializations();
+
+  const handleBook = (doctor: any) => {
+    setSelectedDoctorForBooking(doctor);
+    setBookOpen(true);
+  };
 
   const loading = doctorsQuery.isLoading || specializationsQuery.isLoading;
   const doctors = doctorsQuery.data || [];
@@ -126,13 +135,21 @@ export default function DoctorsCatalog() {
             <Grid item key={doctor.id} xs={12} sm={6} lg={4}>
               <DoctorCard
                 doctor={doctor}
-                onBook={() => console.log('Book Placeholder')}
+                onBook={() => handleBook(doctor)}
                 onViewProfile={() => navigate(`/doctors/${doctor.id}`)}
               />
             </Grid>
           ))
         )}
       </Grid>
+
+      {selectedDoctorForBooking && (
+        <BookAppointmentDialog 
+          doctor={selectedDoctorForBooking} 
+          open={bookOpen} 
+          onClose={() => setBookOpen(false)} 
+        />
+      )}
     </Container>
   )
 }
@@ -158,10 +175,10 @@ function DoctorCard({ doctor, onBook, onViewProfile }: { doctor: any, onBook: ()
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
             <WorkHistoryIcon sx={{ fontSize: 16, color: 'text.secondary' }} />
-            <Typography variant="body2" color="text.secondary">{doctor.experience} yrs exp.</Typography>
+            <Typography variant="body2" color="text.secondary">{doctor.experienceYears} yrs exp.</Typography>
           </Box>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-            <Rating value={doctor.rating || 0} readOnly size="small" precision={0.1} />
+            <Rating value={doctor.averageRating || 0} readOnly size="small" precision={0.1} />
             <Typography variant="body2" color="text.secondary">({doctor.reviewCount || 0})</Typography>
           </Box>
         </Box>
@@ -172,7 +189,7 @@ function DoctorCard({ doctor, onBook, onViewProfile }: { doctor: any, onBook: ()
           <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', display: 'block', mb: 1 }}>Services</Typography>
           {(doctor.services || []).slice(0, 3).map((s: any) => (
             <Box key={s.id} sx={{ display: 'flex', justifyContent: 'space-between', py: 0.5 }}>
-              <Typography variant="body2">{s.name}</Typography>
+              <Typography variant="body2">{s.serviceName}</Typography>
               <Typography variant="body2" sx={{ fontWeight: 600 }} color="primary">₴{s.price}</Typography>
             </Box>
           ))}

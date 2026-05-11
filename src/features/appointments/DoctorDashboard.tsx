@@ -18,10 +18,10 @@ export default function DoctorDashboard() {
   const navigate = useNavigate();
   const currentUser = userQuery.data;
 
-  // Assuming doctorProfileId is returned or using user ID as fallback
-  const doctorProfileId = currentUser?.doctorProfileId || currentUser?.id; 
+  // Real Profile ID from backend
+  const doctorProfileId = currentUser?.doctorProfileId; 
 
-  const { doctorAppointmentsQuery } = useAppointments(undefined, doctorProfileId);
+  const { doctorAppointmentsQuery } = useAppointments(undefined, doctorProfileId!);
   const appointments = doctorAppointmentsQuery.data || [];
   
   // A simplistic mock for today's appts since real filtering would use dates
