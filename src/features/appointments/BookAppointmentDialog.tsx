@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Dialog, DialogTitle, DialogContent, DialogActions, Stepper, Step, StepLabel, Button, Typography, Box, TextField, Avatar, Checkbox, Grid, useMediaQuery, useTheme, CircularProgress } from '@mui/material';
+import { Dialog, DialogTitle, DialogContent, DialogActions, Stepper, Step, StepLabel, Button, Typography, Box, TextField, Avatar, Checkbox, Grid, useMediaQuery, useTheme, CircularProgress, FormControl, FormLabel, RadioGroup, FormControlLabel, Radio } from '@mui/material';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import { useAppointments, useDoctorServices } from '../../lib/hooks/useAppointments';
 import { toast } from 'react-toastify';
 import { useQuery } from '@tanstack/react-query';
 import agent from '../../lib/api/agent';
+import { store } from '../../lib/stores/store';
 
 const STEPS = ['Select Service', 'Choose Date & Time', 'Confirm'];
 
@@ -19,6 +20,7 @@ export default function BookAppointmentDialog({ doctor, open, onClose }: { docto
   const [selectedService, setSelectedService] = useState<any | null>(null);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
+  const [appointmentType, setAppointmentType] = useState<string | null>(null);
   const [notes, setNotes] = useState('');
 
   const services = servicesQuery.data || doctor.services || [];
@@ -33,15 +35,24 @@ export default function BookAppointmentDialog({ doctor, open, onClose }: { docto
   const handleBack = () => setStep(s => s - 1);
 
   const handleConfirm = () => {
-    // Generate ISO string for backend
     const dateTime = new Date(selectedDate!);
     const [hours, minutes] = selectedTime!.split(':');
     dateTime.setHours(parseInt(hours), parseInt(minutes));
 
+    const patientProfileId = store.userStore.user?.patientProfileId;
+
+    if (!patientProfileId) {
+        toast.error("You must be a patient to book an appointment.");
+        return;
+    }
+
     createAppointmentMutation.mutate({
-      doctorId: doctor.id,
-      serviceId: selectedService?.id,
-      dateTime: dateTime.toISOString(),
+      doctorProfileId: doctor.id,
+      patientProfileId: patientProfileId,
+      doctorServiceId: selectedService?.id,
+      scheduledAt: dateTime.toISOString(),
+      durationMinutes: selectedService?.durationMinutes || 60,
+      type: appointmentType,
       notes
     }, {
       onSuccess: () => {
@@ -50,11 +61,9 @@ export default function BookAppointmentDialog({ doctor, open, onClose }: { docto
         setSelectedService(null);
         setSelectedDate(null);
         setSelectedTime(null);
+        setAppointmentType(null);
         setNotes('');
         onClose();
-      },
-      onError: (err) => {
-        // Precise error message is now handled by the interceptor toast
       }
     });
   };
@@ -65,7 +74,7 @@ export default function BookAppointmentDialog({ doctor, open, onClose }: { docto
       return d;
   });
 
-  const canNext = (step === 0 && selectedService) || (step === 1 && selectedDate && selectedTime) || step === 2;
+  const canNext = (step === 0 && selectedService) || (step === 1 && selectedDate && selectedTime) || (step === 2 && appointmentType);
 
   return (
     <Dialog open={open} onClose={onClose} fullScreen={fullScreen} maxWidth="sm" fullWidth>
@@ -167,13 +176,26 @@ export default function BookAppointmentDialog({ doctor, open, onClose }: { docto
         {step === 2 && (
           <Box>
             <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>Confirm your appointment</Typography>
-            <Box sx={{ p: 2, bgcolor: '#EEF5FD', borderRadius: 3, mb: 2 }}>
+            <Box sx={{ p: 2, bgcolor: '#EEF5FD', borderRadius: 3, mb: 3 }}>
               <Typography variant="body2" sx={{ fontWeight: 600 }}>Dr. {doctor.firstName} {doctor.lastName}</Typography>
               <Typography variant="body2">{selectedService?.serviceName} - ₴{selectedService?.price}</Typography>
               <Typography variant="body2" color="primary" sx={{ fontWeight: 700 }}>
                 {selectedDate?.toLocaleDateString('en-US')} at {selectedTime}
               </Typography>
             </Box>
+
+            <FormControl sx={{ mb: 3 }}>
+              <FormLabel sx={{ fontWeight: 600, mb: 1 }}>Consultation Type</FormLabel>
+              <RadioGroup
+                row
+                value={appointmentType || ''}
+                onChange={(e) => setAppointmentType(e.target.value)}
+              >
+                <FormControlLabel value="Online" control={<Radio />} label="Online" />
+                <FormControlLabel value="Offline" control={<Radio />} label="Offline" />
+              </RadioGroup>
+            </FormControl>
+
             <TextField label="Additional notes (optional)" multiline rows={3} value={notes} onChange={e => setNotes(e.target.value)} fullWidth />
           </Box>
         )}

@@ -154,6 +154,14 @@ const DoctorCertificates = {
     getByDoctorId: (doctorProfileId: string) => requests.get<DoctorCertificateResponseDto[]>(`/DoctorCertificates/by-doctor/${doctorProfileId}`),
     getById: (id: string) => requests.get<DoctorCertificateResponseDto>(`/DoctorCertificates/${id}`),
     add: (certificate: CreateDoctorCertificateDto) => requests.post<DoctorCertificateResponseDto>('/DoctorCertificates', certificate),
+    upload: (doctorProfileId: string, name: string, issuer: string, date: string, file: File) => 
+        requests.postForm<DoctorCertificateResponseDto>('/DoctorCertificates/upload', {
+            doctorProfileId,
+            name,
+            issuingOrganization: issuer,
+            issueDate: date,
+            File: file
+        }),
     update: (id: string, certificate: UpdateDoctorCertificateDto) => requests.put<DoctorCertificateResponseDto>(`/DoctorCertificates/${id}`, certificate),
     remove: (id: string) => requests.del<boolean>(`/DoctorCertificates/${id}`)
 }

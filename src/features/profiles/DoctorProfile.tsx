@@ -43,7 +43,15 @@ export default function DoctorProfile() {
   });
 
   const getAvailabilitiesForDay = (day: string) => {
-      const dayMap: Record<string, number> = { 'Sun': 0, 'Mon': 1, 'Tue': 2, 'Wed': 3, 'Thu': 4, 'Fri': 5, 'Sat': 6 };
+      const dayMap: Record<string, string> = { 
+          'Sun': 'Sunday', 
+          'Mon': 'Monday', 
+          'Tue': 'Tuesday', 
+          'Wed': 'Wednesday', 
+          'Thu': 'Thursday', 
+          'Fri': 'Friday', 
+          'Sat': 'Saturday' 
+      };
       const targetDay = dayMap[day];
       return availabilities.filter(a => a.dayOfWeek === targetDay);
   };

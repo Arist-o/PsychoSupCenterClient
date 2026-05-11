@@ -53,7 +53,7 @@ export default function ScheduleSettings({ doctorProfileId }: { doctorProfileId:
     const handleAdd = () => {
         createMutation.mutate({
             doctorProfileId,
-            dayOfWeek: day,
+            day: day,
             startTime: `${start}:00`,
             endTime: `${end}:00`
         });
