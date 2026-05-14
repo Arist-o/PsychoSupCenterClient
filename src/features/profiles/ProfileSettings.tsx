@@ -40,7 +40,7 @@ export default function ProfileSettings() {
   });
 
   const uploadPhotoMutation = useMutation({
-      mutationFn: (file: Blob) => agent.Users.uploadPhoto(currentUser?.id, file),
+      mutationFn: (file: Blob) => agent.Users.uploadPhoto(currentUser!.id, file),
       onSuccess: () => {
           toast.success('Photo uploaded successfully!');
           userQuery.refetch();
@@ -68,7 +68,7 @@ export default function ProfileSettings() {
   };
 
   const changePasswordMutation = useMutation({
-      mutationFn: (data: any) => agent.Users.changePassword(currentUser?.id, data),
+      mutationFn: (data: any) => agent.Users.changePassword(currentUser!.id, data),
       onSuccess: () => {
           toast.success('Password changed successfully!');
           setPasswords({ old: '', new: '', confirm: '' });

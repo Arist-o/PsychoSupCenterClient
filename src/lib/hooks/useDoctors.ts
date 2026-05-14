@@ -14,9 +14,10 @@ export function useDoctors(params?: URLSearchParams) {
 
 export function useDoctor(id: string) {
     const doctorQuery = useQuery({
-        queryKey: ['doctors', id],
+        queryKey: ['doctor', id],
         queryFn: () => agent.Doctors.getById(id),
         enabled: !!id,
+        refetchInterval: 15000,
     });
 
     return {

@@ -79,13 +79,13 @@ export default function DoctorsCatalog() {
               onClick={() => setSelectedSpec(null)}
               clickable
             />
-            {allSpecializations.map(spec => (
+            {allSpecializations.map((spec: any) => (
               <Chip
-                key={spec}
-                label={spec}
-                color={selectedSpec === spec ? 'primary' : 'default'}
-                variant={selectedSpec === spec ? 'filled' : 'outlined'}
-                onClick={() => setSelectedSpec(selectedSpec === spec ? null : spec)}
+                key={spec.id || spec}
+                label={spec.name || spec}
+                color={selectedSpec === (spec.name || spec) ? 'primary' : 'default'}
+                variant={selectedSpec === (spec.name || spec) ? 'filled' : 'outlined'}
+                onClick={() => setSelectedSpec(selectedSpec === (spec.name || spec) ? null : (spec.name || spec))}
                 clickable
               />
             ))}
@@ -159,14 +159,16 @@ function DoctorCard({ doctor, onBook, onViewProfile }: { doctor: any, onBook: ()
     <Card elevation={1} sx={{ borderRadius: 4, height: '100%', display: 'flex', flexDirection: 'column' }}>
       <CardContent sx={{ p: 3, flex: 1, display: 'flex', flexDirection: 'column' }}>
         <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start', mb: 2 }}>
-          <Avatar src={doctor.photoUrl} sx={{ width: 72, height: 72, border: '3px solid', borderColor: 'primary.light' }} />
+          <Avatar src={doctor.photoUrl} sx={{ width: 72, height: 72, border: '3px solid', borderColor: 'primary.light', bgcolor: 'primary.main' }}>
+            {doctor.firstName?.[0]}
+          </Avatar>
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography variant="body1" sx={{ fontWeight: 700 }} noWrap>
               Dr. {doctor.firstName} {doctor.lastName}
             </Typography>
             <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', mt: 0.5 }}>
-              {(doctor.specializations || []).map((s: string) => (
-                <Chip key={s} label={s} size="small" variant="outlined" color="primary" />
+              {(doctor.specializations || []).map((s: any) => (
+                <Chip key={s.id || s} label={s.name || s} size="small" variant="outlined" color="primary" />
               ))}
             </Box>
           </Box>
@@ -179,6 +181,7 @@ function DoctorCard({ doctor, onBook, onViewProfile }: { doctor: any, onBook: ()
           </Box>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
             <Rating value={doctor.averageRating || 0} readOnly size="small" precision={0.1} />
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>{Number(doctor.averageRating || 0).toFixed(1)}</Typography>
             <Typography variant="body2" color="text.secondary">({doctor.reviewCount || 0})</Typography>
           </Box>
         </Box>

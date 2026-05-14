@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Dialog, DialogTitle, DialogContent, DialogActions, Stepper, Step, StepLabel, Button, Typography, Box, TextField, Avatar, Checkbox, Grid, useMediaQuery, useTheme, CircularProgress, FormControl, FormLabel, RadioGroup, FormControlLabel, Radio } from '@mui/material';
+import { Dialog, DialogTitle, DialogContent, DialogActions, Stepper, Step, StepLabel, Button, Typography, Box, TextField, Avatar, Grid, useMediaQuery, useTheme, CircularProgress, FormControl, FormLabel, RadioGroup, FormControlLabel, Radio } from '@mui/material';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import { useAppointments, useDoctorServices } from '../../lib/hooks/useAppointments';
 import { toast } from 'react-toastify';
@@ -80,7 +80,9 @@ export default function BookAppointmentDialog({ doctor, open, onClose }: { docto
     <Dialog open={open} onClose={onClose} fullScreen={fullScreen} maxWidth="sm" fullWidth>
       <DialogTitle sx={{ pb: 1 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-          <Avatar src={doctor?.photoUrl} sx={{ width: 44, height: 44 }} />
+          <Avatar src={doctor?.photoUrl} sx={{ width: 44, height: 44, bgcolor: 'primary.light' }}>
+            {doctor?.firstName?.[0]}
+          </Avatar>
           <Box>
             <Typography variant="body1" sx={{ fontWeight: 700 }}>Dr. {doctor?.firstName} {doctor?.lastName}</Typography>
           </Box>

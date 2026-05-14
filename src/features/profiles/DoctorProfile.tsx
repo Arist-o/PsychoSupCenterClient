@@ -24,6 +24,8 @@ export default function DoctorProfile() {
   const [tab, setTab] = useState(0);
   const [bookOpen, setBookOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
+  const [certModalOpen, setCertModalOpen] = useState(false);
+  const [selectedCertUrl, setSelectedCertUrl] = useState('');
 
   const { userQuery } = useAuth();
   const currentUser = userQuery.data;
@@ -86,7 +88,7 @@ export default function DoctorProfile() {
   if (doctorQuery.isLoading) return <CircularProgress />;
   if (!doctorQuery.data) return <Typography>Doctor not found</Typography>;
 
-  const doctor = doctorQuery.data;
+  const doctor: any = doctorQuery.data;
   const doctorReviews = reviews;
 
   const totalReviews = doctorReviews.length;
@@ -108,7 +110,9 @@ export default function DoctorProfile() {
       <Card elevation={1} sx={{ borderRadius: 4, mb: 3, background: 'linear-gradient(135deg, #EEF5FD 0%, #F9F9FB 100%)' }}>
         <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
           <Box sx={{ display: 'flex', gap: { xs: 2, sm: 4 }, alignItems: 'flex-start', flexWrap: { xs: 'wrap', sm: 'nowrap' } }}>
-            <Avatar src={doctor.photoUrl} sx={{ width: { xs: 96, sm: 120 }, height: { xs: 96, sm: 120 }, border: '4px solid white', boxShadow: '0 4px 20px rgba(74,144,226,0.2)' }} />
+            <Avatar src={doctor.photoUrl} sx={{ width: { xs: 96, sm: 120 }, height: { xs: 96, sm: 120 }, border: '4px solid white', boxShadow: '0 4px 20px rgba(74,144,226,0.2)', bgcolor: 'primary.light' }}>
+              {doctor.firstName?.[0]}
+            </Avatar>
             <Box sx={{ flex: 1, minWidth: 0 }}>
               <Typography variant="h4" sx={{ fontWeight: 700 }}>
                 Dr. {doctor.firstName} {doctor.lastName}
@@ -229,9 +233,13 @@ export default function DoctorProfile() {
               <Grid container spacing={2}>
                 {(doctor.certificates || []).map((cert: any) => (
                   <Grid item key={cert.id} xs={12} sm={6} md={4}>
-                    <Card variant="outlined" sx={{ borderRadius: 3, '&:hover': { borderColor: 'primary.main' }, transition: 'all 0.2s' }}>
+                    <Card variant="outlined" sx={{ borderRadius: 3, '&:hover': { borderColor: 'primary.main' }, transition: 'all 0.2s', cursor: 'pointer' }} onClick={() => { if(cert.certificateUrl) { setSelectedCertUrl(cert.certificateUrl); setCertModalOpen(true); } }}>
                       <CardContent sx={{ p: 2.5, textAlign: 'center' }}>
-                        <WorkspacePremiumIcon sx={{ fontSize: 40, color: 'secondary.main', mb: 1 }} />
+                        {cert.certificateUrl ? (
+                            <Box component="img" src={cert.certificateUrl} alt={cert.name} sx={{ width: '100%', height: 120, objectFit: 'cover', borderRadius: 2, mb: 1 }} />
+                        ) : (
+                            <WorkspacePremiumIcon sx={{ fontSize: 40, color: 'secondary.main', mb: 1 }} />
+                        )}
                         <Typography variant="body1" sx={{ fontWeight: 700, mb: 0.5 }}>{cert.name}</Typography>
                         <Typography variant="body2" color="text.secondary">{cert.issuer}</Typography>
                         <Chip label={cert.year} size="small" sx={{ mt: 1 }} color="primary" variant="outlined" />
@@ -311,7 +319,7 @@ export default function DoctorProfile() {
                 <Typography component="legend">Rating</Typography>
                 <Rating
                     value={rating}
-                    onChange={(event, newValue) => {
+                    onChange={(_, newValue) => {
                         setRating(newValue);
                     }}
                     size="large"
@@ -337,6 +345,15 @@ export default function DoctorProfile() {
                 {createReviewMutation.isPending ? <CircularProgress size={24} color="inherit" /> : 'Submit Review'}
             </Button>
         </DialogActions>
+      </Dialog>
+
+      <Dialog open={certModalOpen} onClose={() => setCertModalOpen(false)} maxWidth="md" fullWidth>
+        <DialogContent sx={{ p: 0, position: 'relative', bgcolor: 'black', display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 300 }}>
+           <Button onClick={() => setCertModalOpen(false)} sx={{ position: 'absolute', top: 8, right: 8, color: 'white', bgcolor: 'rgba(0,0,0,0.5)', minWidth: 'auto', p: 1, borderRadius: '50%', '&:hover': { bgcolor: 'rgba(0,0,0,0.7)' } }}>
+             ✕
+           </Button>
+           {selectedCertUrl && <Box component="img" src={selectedCertUrl} alt="Certificate" sx={{ maxWidth: '100%', maxHeight: '85vh', objectFit: 'contain' }} />}
+        </DialogContent>
       </Dialog>
     </Container>
   )

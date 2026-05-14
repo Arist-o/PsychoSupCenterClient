@@ -74,7 +74,7 @@ export default function PatientDashboard() {
   // Real Profile ID from backend
   const patientProfileId = currentUser?.patientProfileId;
 
-  const { patientAppointmentsQuery } = useAppointments(patientProfileId!);
+  const { patientAppointmentsQuery, cancelAppointmentMutation } = useAppointments(patientProfileId!);
   const appointments = patientAppointmentsQuery.data || [];
   const upcoming = appointments.filter((a: any) => a.status === 'Scheduled');
 
@@ -105,7 +105,7 @@ export default function PatientDashboard() {
         <SummaryCard
           icon={<EventIcon />}
           label="Next Appointment"
-          value={upcoming.length > 0 ? (upcoming[0].scheduledAt || upcoming[0].dateTime)?.split('T')[0] : '—'}
+          value={upcoming.length > 0 ? ((upcoming[0] as any).scheduledAt || (upcoming[0] as any).dateTime)?.split('T')[0] : '—'}
           bgColor="#EEF5FD"
           textColor="#4A90E2"
         />
@@ -147,7 +147,9 @@ export default function PatientDashboard() {
                 {appointments.map((appt: any, i: number) => (
                   <Box key={appt.id}>
                     <ListItem disablePadding sx={{ py: 2, px: 0, display: 'flex', alignItems: 'flex-start', gap: 2, flexWrap: { xs: 'wrap', sm: 'nowrap' } }}>
-                      <Avatar src={appt.doctorAvatar} sx={{ width: 52, height: 52 }} />
+                      <Avatar src={appt.doctorAvatar} sx={{ width: 52, height: 52, bgcolor: 'primary.light' }}>
+                        {appt.doctorName?.[0]}
+                      </Avatar>
                       <Box sx={{ flex: 1, minWidth: 0 }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
                           <Typography variant="body1" sx={{ fontWeight: 700 }}>{appt.doctorName}</Typography>

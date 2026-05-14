@@ -59,8 +59,8 @@ export default function DoctorDashboard() {
                 <Box sx={{ bgcolor: '#FEF5E7', p: 1.5, borderRadius: 3, color: 'secondary.main', display: 'flex' }}><StarIcon /></Box>
                 <Box>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <Typography variant="h4" sx={{ fontWeight: 700 }} color="secondary.dark">{currentUser?.rating || 0}</Typography>
-                    <Rating value={currentUser?.rating || 0} readOnly size="small" precision={0.1} />
+                    <Typography variant="h4" sx={{ fontWeight: 700 }} color="secondary.dark">{0}</Typography>
+                    <Rating value={0} readOnly size="small" precision={0.1} />
                   </Box>
                   <Typography variant="body2" color="text.secondary">Average Rating</Typography>
                 </Box>

@@ -4,7 +4,7 @@ export interface User {
     email: string;
     token?: string;
     refreshToken?: string;
-    roles?: string[];
+    role?: string;
     photoUrl?: string;
     firstName?: string;
     lastName?: string;
@@ -150,7 +150,7 @@ export interface DoctorCertificateResponseDto {
     issuingOrganization: string;
     issueDate: string;
     expiryDate?: string;
-    imageUrl?: string;
+    certificateUrl?: string;
 }
 
 export interface CreateDoctorCertificateDto {

@@ -18,7 +18,7 @@ import {
     UserResponseDto, ChangePasswordDto, UpdateUserDto
 } from './types';
 
-axios.defaults.baseURL = import.meta.env.VITE_API_URL || 'http://localhost:5162/api/';
+axios.defaults.baseURL = (import.meta as any).env.VITE_API_URL || 'http://localhost:5162/api/';
 
 const responseBody = <T>(response: AxiosResponse<T>) => response.data;
 
@@ -231,7 +231,7 @@ const Users = {
     delete: (id: string) => requests.del<boolean>(`/Users/${id}`),
     getAll: (params?: URLSearchParams) => requests.get<UserResponseDto[]>('/Users', params),
     getById: (id: string) => requests.get<UserResponseDto>(`/Users/${id}`),
-    uploadPhoto: (id: string, file: Blob) => requests.postForm<string>(`/Users/${id}/photo`, file)
+    uploadPhoto: (id: string, file: Blob) => requests.postForm<string>(`/Users/${id}/photo`, { File: file })
 }
 
 const Admin = {

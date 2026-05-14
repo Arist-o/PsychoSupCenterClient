@@ -8,12 +8,14 @@ export function useAppointments(patientProfileId?: string, doctorProfileId?: str
         queryKey: ['appointments', 'patient', patientProfileId],
         queryFn: () => agent.Appointments.getByPatientId(patientProfileId!),
         enabled: !!patientProfileId,
+        refetchInterval: 15000,
     });
 
     const doctorAppointmentsQuery = useQuery({
         queryKey: ['appointments', 'doctor', doctorProfileId],
         queryFn: () => agent.Appointments.getByDoctorId(doctorProfileId!),
         enabled: !!doctorProfileId,
+        refetchInterval: 15000,
     });
 
     const createAppointmentMutation = useMutation({

@@ -1,5 +1,5 @@
 import { Box, Card, CardContent, Typography, Grid, Button, CircularProgress } from '@mui/material';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, LineChart, Line } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
 import DownloadIcon from '@mui/icons-material/Download';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import { useQuery } from '@tanstack/react-query';
@@ -11,7 +11,8 @@ import * as XLSX from 'xlsx';
 export default function AdminDashboard() {
   const { data: stats, isLoading } = useQuery({
     queryKey: ['adminStats'],
-    queryFn: () => agent.Admin.getDashboardStats()
+    queryFn: () => agent.Admin.getDashboardStats(),
+    refetchInterval: 15000,
   });
 
   const exportPDF = () => {
