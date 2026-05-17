@@ -114,6 +114,7 @@ const requests = {
 }
 
 const Appointments = {
+    getAll: (page = 1, pageSize = 100) => requests.get<AppointmentResponseDto[]>(`/Appointments?page=${page}&pageSize=${pageSize}`),
     getById: (id: string) => requests.get<AppointmentResponseDto>(`/Appointments/${id}`),
     getByDoctorId: (doctorProfileId: string) => requests.get<AppointmentResponseDto[]>(`/Appointments/by-doctor/${doctorProfileId}`),
     getByPatientId: (patientProfileId: string) => requests.get<AppointmentResponseDto[]>(`/Appointments/by-patient/${patientProfileId}`),
@@ -124,11 +125,13 @@ const Appointments = {
 }
 
 const Billing = {
+    getAll: () => requests.get<BillingResponseDto[]>('/Billing'),
     getById: (id: string) => requests.get<BillingResponseDto>(`/Billing/${id}`),
     getByAppointmentId: (appointmentId: string) => requests.get<BillingResponseDto>(`/Billing/by-appointment/${appointmentId}`),
     getByPatientId: (patientProfileId: string) => requests.get<BillingResponseDto[]>(`/Billing/by-patient/${patientProfileId}`),
     updatePaymentStatus: (id: string, status: PaymentStatus) => requests.put<BillingResponseDto>(`/Billing/${id}/status`, status),
-    refund: (id: string) => requests.post<BillingResponseDto>(`/Billing/${id}/refund`, {})
+    refund: (id: string) => requests.post<BillingResponseDto>(`/Billing/${id}/refund`, {}),
+    pay: (id: string, paymentMethod: number) => requests.post<BillingResponseDto>(`/Billing/${id}/pay`, { billingId: id, paymentMethod })
 }
 
 const Chat = {

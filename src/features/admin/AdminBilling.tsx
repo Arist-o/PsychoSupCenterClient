@@ -3,18 +3,17 @@ import { DataGrid, GridColDef } from '@mui/x-data-grid';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import PeopleIcon from '@mui/icons-material/People';
-// Note: In a real app, AdminBilling would likely fetch ALL bills, not just by patient ID.
-// For this migration, we assume the backend will eventually support `agent.Billing.getAll()`
-// For now, we will mock the grid or use a placeholder array until the backend supports it.
-
-const mockBills = [
-  { id: 'b1', service: 'Initial Consultation', amount: 1200, status: 'Paid', date: '2026-05-01', doctorName: 'Dr. Olena Marchenko' },
-  { id: 'b2', service: 'CBT Session', amount: 1000, status: 'Unpaid', date: '2026-05-05', doctorName: 'Dr. Olena Marchenko' }
-];
+import { useQuery } from '@tanstack/react-query';
+import agent from '../../lib/api/agent';
 
 export default function AdminBilling() {
+    const { data: bills = [], isLoading } = useQuery({
+        queryKey: ['billings', 'all'],
+        queryFn: () => agent.Billing.getAll()
+    });
+
     const columns: GridColDef[] = [
-        { field: 'service', headerName: 'Service', flex: 1 },
+        { field: 'serviceName', headerName: 'Service', flex: 1 },
         { field: 'doctorName', headerName: 'Doctor', flex: 1 },
         {
             field: 'amount',
@@ -23,18 +22,23 @@ export default function AdminBilling() {
             renderCell: (params) => <Typography variant="body2" sx={{ fontWeight: 700 }}>₴{params.value}</Typography>
         },
         {
-            field: 'status',
+            field: 'paymentStatus',
             headerName: 'Status',
             width: 120,
             renderCell: (params) => (
                 <Chip label={params.value} size="small" color={params.value === 'Paid' ? 'success' : 'warning'} />
             )
         },
-        { field: 'date', headerName: 'Date', width: 120 },
+        { 
+            field: 'createdAt', 
+            headerName: 'Date', 
+            width: 120,
+            valueGetter: (params) => new Date(params).toLocaleDateString()
+        },
     ];
 
-    const totalRevenue = mockBills.filter(b => b.status === 'Paid').reduce((a, b) => a + b.amount, 0);
-    const unpaidTotal = mockBills.filter(b => b.status === 'Unpaid').reduce((a, b) => a + b.amount, 0);
+    const totalRevenue = bills.filter((b: any) => b.paymentStatus === 'Paid').reduce((a, b) => a + b.amount, 0);
+    const unpaidTotal = bills.filter((b: any) => b.paymentStatus === 'Pending').reduce((a, b) => a + b.amount, 0);
 
     return (
         <Box>
@@ -67,7 +71,7 @@ export default function AdminBilling() {
                   <Box sx={{ p: 2.5, display: 'flex', alignItems: 'center', gap: 1.5 }}>
                     <PeopleIcon sx={{ color: 'primary.main' }} />
                     <Box>
-                      <Typography variant="h5" sx={{ fontWeight: 700, color: 'primary.main' }}>{mockBills.length}</Typography>
+                      <Typography variant="h5" sx={{ fontWeight: 700, color: 'primary.main' }}>{bills.length}</Typography>
                       <Typography variant="body2" color="primary.dark">Total Transactions</Typography>
                     </Box>
                   </Box>
@@ -77,9 +81,10 @@ export default function AdminBilling() {
 
             <Card elevation={1} sx={{ borderRadius: 4 }}>
                 <DataGrid
-                    rows={mockBills}
+                    rows={bills}
                     columns={columns}
                     autoHeight
+                    loading={isLoading}
                     initialState={{ pagination: { paginationModel: { pageSize: 10 } } }}
                     pageSizeOptions={[10]}
                     disableRowSelectionOnClick

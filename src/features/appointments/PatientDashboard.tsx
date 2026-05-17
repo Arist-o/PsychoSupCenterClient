@@ -5,14 +5,20 @@ import ReceiptIcon from '@mui/icons-material/Receipt';
 import MessageIcon from '@mui/icons-material/Message';
 import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
 import QrCode2Icon from '@mui/icons-material/QrCode2';
+import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
 import { useAuth } from '../../lib/hooks/useAuth';
 import { useAppointments } from '../../lib/hooks/useAppointments';
+import { useBilling } from '../../lib/hooks/useBilling';
 import { useNavigate } from 'react-router';
+import { toast } from 'react-toastify';
 
-const statusColors: Record<string, 'primary' | 'success' | 'error'> = {
+const statusColors: Record<string, 'primary' | 'success' | 'error' | 'warning'> = {
   Scheduled: 'primary',
   Completed: 'success',
   Cancelled: 'error',
+  Pending: 'warning',
+  Paid: 'success',
+  Unpaid: 'warning'
 };
 
 function SummaryCard({ icon, label, value, bgColor, textColor }: { icon: React.ReactNode, label: string, value: string | number, bgColor: string, textColor: string }) {
@@ -75,12 +81,13 @@ export default function PatientDashboard() {
   const patientProfileId = currentUser?.patientProfileId;
 
   const { patientAppointmentsQuery, cancelAppointmentMutation } = useAppointments(patientProfileId!);
+  const { patientBillingsQuery, payBillingMutation } = useBilling(patientProfileId!);
+  
   const appointments = patientAppointmentsQuery.data || [];
+  const bills = patientBillingsQuery.data || [];
+  
   const upcoming = appointments.filter((a: any) => a.status === 'Scheduled');
-
-  // Mock Bills for now until Billing Hook is created
-  const bills: any[] = [];
-  const unpaidCount = bills.filter(b => b.status === 'Unpaid').length;
+  const unpaidCount = bills.filter(b => b.paymentStatus === 'Pending').length;
 
   const handleCancel = (appt: any) => {
     if (window.confirm(`Are you sure you want to cancel your appointment with ${appt.doctorName}?`)) {
@@ -88,7 +95,15 @@ export default function PatientDashboard() {
     }
   };
 
-  if (userQuery.isLoading || patientAppointmentsQuery.isLoading) return <CircularProgress />;
+  const handlePay = (billingId: string) => {
+    if (window.confirm('Proceed to pay this bill?')) {
+        payBillingMutation.mutate({ billingId, paymentMethod: 0 }, {
+            onSuccess: () => toast.success('Payment successful!')
+        });
+    }
+  };
+
+  if (userQuery.isLoading || patientAppointmentsQuery.isLoading || patientBillingsQuery.isLoading) return <CircularProgress />;
 
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
@@ -183,7 +198,44 @@ export default function PatientDashboard() {
 
         {tab === 1 && (
           <Box sx={{ p: { xs: 2, sm: 3 } }}>
-             <Typography color="text.secondary">No bills available.</Typography>
+            {bills.length === 0 ? (
+                <Typography color="text.secondary">No bills available.</Typography>
+            ) : (
+                <List disablePadding>
+                    {bills.map((bill: any, i: number) => (
+                        <Box key={bill.id}>
+                            <ListItem disablePadding sx={{ py: 2, px: 0, display: 'flex', alignItems: 'center', gap: 2 }}>
+                                <Avatar sx={{ bgcolor: 'warning.light' }}><ReceiptIcon /></Avatar>
+                                <Box sx={{ flex: 1 }}>
+                                    <Typography variant="body1" sx={{ fontWeight: 700 }}>{bill.serviceName}</Typography>
+                                    <Typography variant="body2" color="text.secondary">
+                                        Amount: ₴{bill.amount} &bull; {new Date(bill.createdAt).toLocaleDateString()}
+                                    </Typography>
+                                </Box>
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                    <Chip 
+                                        label={bill.paymentStatus} 
+                                        size="small" 
+                                        color={statusColors[bill.paymentStatus]} 
+                                        variant="outlined" 
+                                    />
+                                    {bill.paymentStatus === 'Pending' && (
+                                        <Button 
+                                            size="small" 
+                                            variant="contained" 
+                                            startIcon={<AccountBalanceWalletIcon fontSize="small" />} 
+                                            onClick={() => handlePay(bill.id)}
+                                        >
+                                            Pay
+                                        </Button>
+                                    )}
+                                </Box>
+                            </ListItem>
+                            {i < bills.length - 1 && <Divider />}
+                        </Box>
+                    ))}
+                </List>
+            )}
           </Box>
         )}
       </Card>

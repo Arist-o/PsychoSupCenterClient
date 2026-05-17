@@ -8,6 +8,8 @@ import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import LogoutIcon from '@mui/icons-material/Logout';
 import { useNavigate, useLocation } from 'react-router';
 import { useAuth } from '../../lib/hooks/useAuth';
+import { observer } from 'mobx-react-lite';
+import { useStore } from '../../lib/stores/store';
 
 const roleColors: Record<string, 'primary' | 'secondary' | 'success'> = {
   patient: 'primary',
@@ -33,8 +35,9 @@ const adminNav = [
   { label: 'Doctors', view: '/doctors' },
 ];
 
-export default function TopHeader() {
+export default observer(function TopHeader() {
   const { userQuery, logout } = useAuth();
+  const { chatStore } = useStore();
   const navigate = useNavigate();
   const location = useLocation();
   const theme = useTheme();
@@ -53,6 +56,16 @@ export default function TopHeader() {
   const handleLogout = () => {
     logout();
     setAnchorEl(null);
+  };
+
+  const handleNotificationClick = (roomId: string) => {
+    navigate('/chat');
+    chatStore.setActiveRoomId(roomId);
+    setNotiAnchor(null);
+  };
+
+  const handleClearNoti = () => {
+    chatStore.clearNotifications();
   };
 
   if (!user && !userQuery.isLoading) return null; // Or show login button if needed
@@ -101,7 +114,7 @@ export default function TopHeader() {
 
         {/* Notifications */}
         <IconButton size="small" sx={{ color: 'text.secondary' }} onClick={(e) => setNotiAnchor(e.currentTarget)}>
-          <Badge badgeContent={3} color="error">
+          <Badge badgeContent={chatStore.unreadCount} color="error">
             <NotificationsOutlinedIcon />
           </Badge>
         </IconButton>
@@ -112,27 +125,29 @@ export default function TopHeader() {
           onClose={() => setNotiAnchor(null)}
           slotProps={{ paper: { sx: { borderRadius: 3, minWidth: 280, mt: 1, p: 1 } } }}
         >
-          <Typography variant="subtitle2" sx={{ px: 2, py: 1, fontWeight: 700 }}>Notifications</Typography>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', px: 2, py: 1 }}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>Notifications</Typography>
+            {chatStore.notifications.length > 0 && (
+                <Button size="small" onClick={handleClearNoti}>Clear all</Button>
+            )}
+          </Box>
           <Divider sx={{ mb: 1 }} />
-          <MenuItem onClick={() => setNotiAnchor(null)}>
-            <Box>
-              <Typography variant="body2" sx={{ fontWeight: 600 }}>New message from Dr. Smith</Typography>
-              <Typography variant="caption" color="text.secondary">2 minutes ago</Typography>
-            </Box>
-          </MenuItem>
-          <MenuItem onClick={() => setNotiAnchor(null)}>
-            <Box>
-              <Typography variant="body2" sx={{ fontWeight: 600 }}>Appointment confirmed</Typography>
-              <Typography variant="caption" color="text.secondary">1 hour ago</Typography>
-            </Box>
-          </MenuItem>
-          <MenuItem onClick={() => setNotiAnchor(null)}>
-            <Box>
-              <Typography variant="body2" sx={{ fontWeight: 600 }}>Test results available</Typography>
-              <Typography variant="caption" color="text.secondary">Yesterday</Typography>
-            </Box>
-          </MenuItem>
-          <Button fullWidth size="small" sx={{ mt: 1 }}>View all</Button>
+          {chatStore.notifications.length === 0 ? (
+              <Typography variant="body2" sx={{ px: 2, py: 2, textAlign: 'center', color: 'text.secondary' }}>No new notifications</Typography>
+          ) : (
+              chatStore.notifications.slice(0, 5).map(noti => (
+                <MenuItem key={noti.id} onClick={() => handleNotificationClick(noti.roomId)}>
+                    <Box>
+                    <Typography variant="body2" sx={{ fontWeight: 600 }}>{noti.title}</Typography>
+                    <Typography variant="caption" display="block" sx={{ mb: 0.5 }}>{noti.content}</Typography>
+                    <Typography variant="caption" color="text.secondary">{noti.time}</Typography>
+                    </Box>
+                </MenuItem>
+              ))
+          )}
+          {chatStore.notifications.length > 5 && (
+            <Button fullWidth size="small" sx={{ mt: 1 }} onClick={() => navigate('/chat')}>View all in Chat</Button>
+          )}
         </Menu>
 
         {/* Avatar / User menu */}
@@ -210,4 +225,4 @@ export default function TopHeader() {
       </Toolbar>
     </AppBar>
   );
-}
+});

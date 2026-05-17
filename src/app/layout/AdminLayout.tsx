@@ -6,6 +6,7 @@ import CategoryIcon from '@mui/icons-material/Category';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import PsychologyIcon from '@mui/icons-material/Psychology';
 import DashboardIcon from '@mui/icons-material/Dashboard';
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import { Outlet, useNavigate, useLocation } from 'react-router';
 
 const DRAWER_WIDTH = 240;
@@ -15,6 +16,7 @@ const navItems = [
   { id: 'users', label: 'Users', icon: <PeopleIcon />, path: '/admin/users' },
   { id: 'doctors', label: 'Doctors', icon: <LocalHospitalIcon />, path: '/admin/doctors' },
   { id: 'patients', label: 'Patients', icon: <PersonIcon />, path: '/admin/patients' },
+  { id: 'appointments', label: 'Appointments', icon: <CalendarMonthIcon />, path: '/admin/appointments' },
   { id: 'specializations', label: 'Specializations', icon: <CategoryIcon />, path: '/admin/specializations' },
   { id: 'billing', label: 'Billing Overview', icon: <ReceiptLongIcon />, path: '/admin/billing' },
 ];

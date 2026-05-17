@@ -32,9 +32,16 @@ export function useAppointments(patientProfileId?: string, doctorProfileId?: str
         }
     });
 
+    const allAppointmentsQuery = useQuery({
+        queryKey: ['appointments', 'all'],
+        queryFn: () => agent.Appointments.getAll(),
+        enabled: !!queryClient.getQueryData(['user']) && (queryClient.getQueryData(['user']) as any).role === 'Admin',
+    });
+
     return {
         patientAppointmentsQuery,
         doctorAppointmentsQuery,
+        allAppointmentsQuery,
         createAppointmentMutation,
         cancelAppointmentMutation
     };

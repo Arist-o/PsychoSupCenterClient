@@ -4,39 +4,24 @@ import agent from '../api/agent';
 export function useBilling(patientProfileId?: string) {
     const queryClient = useQueryClient();
 
-    const patientBillingQuery = useQuery({
-        queryKey: ['billing', patientProfileId],
+    const patientBillingsQuery = useQuery({
+        queryKey: ['billings', 'patient', patientProfileId],
         queryFn: () => agent.Billing.getByPatientId(patientProfileId!),
         enabled: !!patientProfileId,
     });
 
-    const refundMutation = useMutation({
-        mutationFn: (id: string) => agent.Billing.refund(id),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['billing'] })
+    const payBillingMutation = useMutation({
+        mutationFn: ({ billingId, paymentMethod }: { billingId: string, paymentMethod: number }) => 
+            agent.Billing.pay(billingId, paymentMethod),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['billings'] });
+            queryClient.invalidateQueries({ queryKey: ['appointments'] });
+            queryClient.invalidateQueries({ queryKey: ['dashboardStats'] });
+        }
     });
 
     return {
-        patientBillingQuery,
-        refundMutation
-    };
-}
-
-export function useReviews(doctorProfileId?: string) {
-    const queryClient = useQueryClient();
-
-    const doctorReviewsQuery = useQuery({
-        queryKey: ['reviews', doctorProfileId],
-        queryFn: () => agent.Reviews.getByDoctorId(doctorProfileId!),
-        enabled: !!doctorProfileId,
-    });
-
-    const createReviewMutation = useMutation({
-        mutationFn: (review: any) => agent.Reviews.create(review),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['reviews'] })
-    });
-
-    return {
-        doctorReviewsQuery,
-        createReviewMutation
+        patientBillingsQuery,
+        payBillingMutation
     };
 }

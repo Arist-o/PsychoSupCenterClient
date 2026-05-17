@@ -6,6 +6,7 @@ import GroupIcon from '@mui/icons-material/Group';
 import Rating from '@mui/material/Rating';
 import ChatIcon from '@mui/icons-material/Chat';
 import ScienceIcon from '@mui/icons-material/Science';
+import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
 import { useAuth } from '../../lib/hooks/useAuth';
 import { useAppointments } from '../../lib/hooks/useAppointments';
 import { useNavigate } from 'react-router';
@@ -15,6 +16,7 @@ import DoctorServicesManager from '../doctor-services/DoctorServicesManager';
 import { useQuery } from '@tanstack/react-query';
 import agent from '../../lib/api/agent';
 import PatientTestsDialog from './PatientTestsDialog';
+import { toast } from 'react-toastify';
 
 export default function DoctorDashboard() {
   const { userQuery } = useAuth();
@@ -24,9 +26,17 @@ export default function DoctorDashboard() {
   // Real Profile ID from backend
   const doctorProfileId = currentUser?.doctorProfileId; 
 
-  const { doctorAppointmentsQuery } = useAppointments(undefined, doctorProfileId!);
+  const { doctorAppointmentsQuery, cancelAppointmentMutation } = useAppointments(undefined, doctorProfileId!);
   const appointments = doctorAppointmentsQuery.data || [];
   
+  const handleCancel = (id: string) => {
+    if (window.confirm('Cancel this appointment?')) {
+        cancelAppointmentMutation.mutate(id, {
+            onSuccess: () => toast.success('Appointment cancelled.')
+        });
+    }
+  };
+
   const [selectedPatient, setSelectedPatient] = useState<any | null>(null);
 
   const { data: myPatients = [] } = useQuery({
@@ -127,7 +137,18 @@ export default function DoctorDashboard() {
                             </Box>
                           </Box>
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                            <Chip label={appt.status} size="small" />
+                            <Chip label={appt.status} size="small" color={appt.status === 'Scheduled' ? 'primary' : appt.status === 'Completed' ? 'success' : 'default'} />
+                            {appt.status === 'Scheduled' && (
+                                <Button 
+                                    variant="outlined" 
+                                    color="error" 
+                                    size="small" 
+                                    startIcon={<CancelOutlinedIcon fontSize="small" />} 
+                                    onClick={() => handleCancel(appt.id)}
+                                >
+                                    Cancel
+                                </Button>
+                            )}
                             <Button variant="contained" size="small" startIcon={<ChatIcon fontSize="small" />} onClick={() => navigate('/chat')}>
                               Open Chat
                             </Button>

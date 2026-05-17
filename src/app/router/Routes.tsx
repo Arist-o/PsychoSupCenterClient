@@ -13,6 +13,7 @@ import AdminUsers from "../../features/admin/AdminUsers";
 import AdminSpecializations from "../../features/admin/AdminSpecializations";
 import AdminBilling from "../../features/admin/AdminBilling";
 import AdminDashboard from "../../features/admin/AdminDashboard";
+import AdminAppointments from "../../features/admin/AdminAppointments";
 import RequireAuth from "./RequireAuth";
 
 export const routes: RouteObject[] = [
@@ -41,6 +42,7 @@ export const routes: RouteObject[] = [
                             { path: 'users', element: <AdminUsers /> },
                             { path: 'doctors', element: <AdminUsers filterRole="Doctor" /> },
                             { path: 'patients', element: <AdminUsers filterRole="Patient" /> },
+                            { path: 'appointments', element: <AdminAppointments /> },
                             { path: 'specializations', element: <AdminSpecializations /> },
                             { path: 'billing', element: <AdminBilling /> },
                         ]
