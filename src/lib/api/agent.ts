@@ -235,7 +235,8 @@ const Users = {
 }
 
 const Admin = {
-    getDashboardStats: () => requests.get<any>('/Admin/dashboard-stats')
+    getDashboardStats: () => requests.get<any>('/Admin/dashboard-stats'),
+    createAdmin: (dto: any) => requests.post<UserResponseDto>('/Admin/create-admin', dto)
 }
 
 const agent = {

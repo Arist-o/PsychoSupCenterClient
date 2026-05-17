@@ -28,15 +28,18 @@ export default function AssignDoctorDialog({ patient, open, onClose }: { patient
     }, [open]);
 
     const assignMutation = useMutation({
-        mutationFn: () => agent.Appointments.create({
-            doctorProfileId: selectedDoctorId,
-            patientProfileId: patient.patientProfileId || patient.id, // Using user ID as fallback if profile ID is not populated
-            doctorServiceId: selectedServiceId,
-            scheduledAt: new Date(new Date().setDate(new Date().getDate() + 1)).toISOString(), // Dummy date: tomorrow
-            durationMinutes: 60,
-            type: 'Online',
-            notes: 'Assigned by Head Doctor'
-        }),
+        mutationFn: () => {
+            const start = new Date(new Date().setDate(new Date().getDate() + 1));
+            const end = new Date(start.getTime() + 60 * 60000);
+            return agent.Appointments.create({
+                doctorProfileId: selectedDoctorId,
+                patientProfileId: patient.patientProfileId || patient.id, // Using user ID as fallback if profile ID is not populated
+                doctorServiceId: selectedServiceId,
+                startTime: start.toISOString(),
+                endTime: end.toISOString(),
+                notes: 'Assigned by Head Doctor'
+            });
+        },
         onSuccess: () => {
             toast.success('Patient successfully assigned to the doctor!');
             onClose();

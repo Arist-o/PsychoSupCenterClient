@@ -6,7 +6,6 @@ import MenuIcon from '@mui/icons-material/Menu';
 import PsychologyIcon from '@mui/icons-material/Psychology';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import LogoutIcon from '@mui/icons-material/Logout';
-import SettingsIcon from '@mui/icons-material/Settings';
 import { useNavigate, useLocation } from 'react-router';
 import { useAuth } from '../../lib/hooks/useAuth';
 

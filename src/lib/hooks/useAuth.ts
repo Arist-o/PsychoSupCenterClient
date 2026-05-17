@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import agent from '../api/agent';
 import { useStore } from '../stores/store';
 import { useNavigate } from 'react-router';
+import { AuthResponseDto } from '../api/types';
 
 export function useAuth() {
     const { commonStore, userStore } = useStore();
@@ -27,7 +28,12 @@ export function useAuth() {
         
         userStore.setUser(user);
         queryClient.setQueryData(['user'], user);
-        navigate('/dashboard');
+
+        if (user.role.toLowerCase() === 'admin') {
+            navigate('/admin/analytics');
+        } else {
+            navigate('/dashboard');
+        }
     };
 
     const loginMutation = useMutation({

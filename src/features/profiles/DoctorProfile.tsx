@@ -29,6 +29,7 @@ export default function DoctorProfile() {
 
   const { userQuery } = useAuth();
   const currentUser = userQuery.data;
+  const isAdmin = currentUser?.role?.toLowerCase() === 'admin';
 
   const { doctorQuery } = useDoctor(id || '');
 
@@ -45,17 +46,17 @@ export default function DoctorProfile() {
   });
 
   const getAvailabilitiesForDay = (day: string) => {
-      const dayMap: Record<string, string> = { 
-          'Sun': 'Sunday', 
-          'Mon': 'Monday', 
-          'Tue': 'Tuesday', 
-          'Wed': 'Wednesday', 
-          'Thu': 'Thursday', 
-          'Fri': 'Friday', 
-          'Sat': 'Saturday' 
+      const dayMap: Record<string, number> = { 
+          'Sun': 0, 
+          'Mon': 1, 
+          'Tue': 2, 
+          'Wed': 3, 
+          'Thu': 4, 
+          'Fri': 5, 
+          'Sat': 6 
       };
       const targetDay = dayMap[day];
-      return availabilities.filter(a => a.dayOfWeek === targetDay);
+      return availabilities.filter((a: any) => a.dayOfWeek === targetDay);
   };
 
   const [rating, setRating] = useState<number | null>(5);
@@ -66,7 +67,7 @@ export default function DoctorProfile() {
       mutationFn: () => agent.Reviews.create({
           doctorProfileId: id!,
           patientProfileId: currentUser?.patientProfileId!,
-          appointmentId: null,
+          appointmentId: undefined,
           rating: rating || 5,
           comment,
           isAnonymous
@@ -307,7 +308,7 @@ export default function DoctorProfile() {
         )}
       </Box>
 
-      <BookAppointmentDialog doctor={doctor} open={bookOpen} onClose={() => setBookOpen(false)} />
+      {!isAdmin && <BookAppointmentDialog doctor={doctor} open={bookOpen} onClose={() => setBookOpen(false)} />}
       
       <Dialog open={reviewOpen} onClose={() => setReviewOpen(false)} maxWidth="sm" fullWidth>
         <DialogTitle sx={{ pb: 1, fontWeight: 700 }}>Write a Review</DialogTitle>

@@ -205,7 +205,7 @@ export interface CreateDoctorSpecializationDto {
 
 export interface AssignSpecializationDto {
     doctorProfileId: string;
-    specializationId: string;
+    name: string;
 }
 
 export interface DoctorProfileResponseDto {
@@ -258,9 +258,11 @@ export interface UpdatePatientProfileDto {
 
 export interface PsychologicalTestResponseDto {
     id: string;
-    name: string;
-    description: string;
-    questionsCount: number;
+    appointmentId: string;
+    testType: string;
+    resultJson?: string;
+    scoreTotal: number;
+    takenAt: string;
 }
 
 export interface CreatePsychologicalTestDto {

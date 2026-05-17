@@ -1,20 +1,36 @@
 import { useState } from 'react';
-import { Box, Typography, Card, Chip, IconButton, Tooltip } from '@mui/material';
+import { Box, Typography, Card, Chip, IconButton, Tooltip, Button, Dialog, DialogTitle, DialogContent, DialogActions, TextField } from '@mui/material';
 import { DataGrid, GridColDef } from '@mui/x-data-grid';
 import DeleteIcon from '@mui/icons-material/Delete';
 import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
+import AddIcon from '@mui/icons-material/Add';
 import { useAdmin } from '../../lib/hooks/useAdmin';
 import { toast } from 'react-toastify';
 import AssignDoctorDialog from './AssignDoctorDialog';
 
 export default function AdminUsers({ filterRole }: { filterRole?: string }) {
-    const { usersQuery, deleteUserMutation } = useAdmin();
+    const { usersQuery, deleteUserMutation, createAdminMutation } = useAdmin();
     const [assignPatient, setAssignPatient] = useState<any | null>(null);
+    const [createAdminOpen, setCreateAdminOpen] = useState(false);
+    const [adminForm, setAdminForm] = useState({ email: '', firstName: '', lastName: '', password: '' });
 
     const handleDelete = (id: string) => {
         if(window.confirm('Delete this user?')) {
             deleteUserMutation.mutate(id, { onSuccess: () => toast.success('User deleted.') });
         }
+    };
+
+    const handleCreateAdmin = () => {
+        createAdminMutation.mutate(adminForm, {
+            onSuccess: () => {
+                toast.success('Admin created successfully.');
+                setCreateAdminOpen(false);
+                setAdminForm({ email: '', firstName: '', lastName: '', password: '' });
+            },
+            onError: (err: any) => {
+                toast.error(err?.response?.data?.message || 'Failed to create admin.');
+            }
+        });
     };
 
     const columns: GridColDef[] = [
@@ -25,7 +41,7 @@ export default function AdminUsers({ filterRole }: { filterRole?: string }) {
             field: 'role', 
             headerName: 'Role', 
             width: 120,
-            renderCell: (params) => <Chip label={params.value} size="small" color={params.value === 'Doctor' ? 'success' : 'primary'} />
+            renderCell: (params) => <Chip label={params.value} size="small" color={params.value === 'Doctor' ? 'success' : params.value === 'Admin' ? 'error' : 'primary'} />
         },
         {
             field: 'actions',
@@ -55,9 +71,16 @@ export default function AdminUsers({ filterRole }: { filterRole?: string }) {
 
     return (
         <Box>
-            <Typography variant="h4" sx={{ fontWeight: 700, mb: 3 }}>
-                {filterRole ? `${filterRole}s` : 'All Users'}
-            </Typography>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+                <Typography variant="h4" sx={{ fontWeight: 700 }}>
+                    {filterRole ? `${filterRole}s` : 'All Users'}
+                </Typography>
+                {(!filterRole || filterRole.toLowerCase() === 'admin') && (
+                    <Button variant="contained" startIcon={<AddIcon />} onClick={() => setCreateAdminOpen(true)}>
+                        Create Admin
+                    </Button>
+                )}
+            </Box>
             <Card elevation={1} sx={{ borderRadius: 4 }}>
                 <DataGrid
                     rows={filteredUsers}
@@ -78,6 +101,22 @@ export default function AdminUsers({ filterRole }: { filterRole?: string }) {
                     onClose={() => setAssignPatient(null)} 
                 />
             )}
+
+            <Dialog open={createAdminOpen} onClose={() => setCreateAdminOpen(false)} maxWidth="xs" fullWidth>
+                <DialogTitle>Create New Admin</DialogTitle>
+                <DialogContent>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
+                        <TextField label="First Name" value={adminForm.firstName} onChange={e => setAdminForm({...adminForm, firstName: e.target.value})} fullWidth size="small" />
+                        <TextField label="Last Name" value={adminForm.lastName} onChange={e => setAdminForm({...adminForm, lastName: e.target.value})} fullWidth size="small" />
+                        <TextField label="Email" type="email" value={adminForm.email} onChange={e => setAdminForm({...adminForm, email: e.target.value})} fullWidth size="small" />
+                        <TextField label="Password" type="password" value={adminForm.password} onChange={e => setAdminForm({...adminForm, password: e.target.value})} fullWidth size="small" />
+                    </Box>
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={() => setCreateAdminOpen(false)}>Cancel</Button>
+                    <Button variant="contained" onClick={handleCreateAdmin} disabled={!adminForm.email || !adminForm.firstName || !adminForm.lastName || !adminForm.password || createAdminMutation.isPending}>Create</Button>
+                </DialogActions>
+            </Dialog>
         </Box>
     );
 }

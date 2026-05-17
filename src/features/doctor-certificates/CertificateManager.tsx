@@ -1,5 +1,5 @@
-import { useState, useRef } from 'react';
-import { Box, Typography, Card, CardContent, TextField, Button, Grid, IconButton, CircularProgress, Chip } from '@mui/material';
+import { useState } from 'react';
+import { Box, Typography, Card, CardContent, TextField, Button, Grid, IconButton, CircularProgress } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -12,7 +12,6 @@ export default function CertificateManager({ doctorProfileId }: { doctorProfileI
     const [issuer, setIssuer] = useState('');
     const [date, setDate] = useState('');
     const [file, setFile] = useState<File | null>(null);
-    const fileInputRef = useRef<HTMLInputElement>(null);
 
     const { data: certificates, isLoading } = useQuery({
         queryKey: ['certificates', doctorProfileId],

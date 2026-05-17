@@ -10,6 +10,7 @@ import Breadcrumbs from '@mui/material/Breadcrumbs';
 import { useNavigate } from 'react-router';
 import { useDoctors, useDoctorSpecializations } from '../../lib/hooks/useDoctors';
 import BookAppointmentDialog from '../appointments/BookAppointmentDialog';
+import { useAuth } from '../../lib/hooks/useAuth';
 
 export default function DoctorsCatalog() {
   const navigate = useNavigate();
@@ -21,6 +22,9 @@ export default function DoctorsCatalog() {
 
   const { doctorsQuery } = useDoctors();
   const { specializationsQuery } = useDoctorSpecializations();
+  const { userQuery } = useAuth();
+  
+  const isAdmin = userQuery.data?.role?.toLowerCase() === 'admin';
 
   const handleBook = (doctor: any) => {
     setSelectedDoctorForBooking(doctor);
@@ -34,8 +38,8 @@ export default function DoctorsCatalog() {
   const filtered = doctors.filter(d => {
     const matchSearch =
       `${d.firstName} ${d.lastName}`.toLowerCase().includes(search.toLowerCase()) ||
-      (d.specializations || []).some((s: string) => s.toLowerCase().includes(search.toLowerCase()));
-    const matchSpec = !selectedSpec || (d.specializations || []).includes(selectedSpec);
+      (d.specializations || []).some((s: any) => s.name.toLowerCase().includes(search.toLowerCase()));
+    const matchSpec = !selectedSpec || (d.specializations || []).some((s: any) => s.name === selectedSpec);
     return matchSearch && matchSpec;
   });
 
@@ -137,13 +141,14 @@ export default function DoctorsCatalog() {
                 doctor={doctor}
                 onBook={() => handleBook(doctor)}
                 onViewProfile={() => navigate(`/doctors/${doctor.id}`)}
+                isAdmin={isAdmin}
               />
             </Grid>
           ))
         )}
       </Grid>
 
-      {selectedDoctorForBooking && (
+      {!isAdmin && selectedDoctorForBooking && (
         <BookAppointmentDialog 
           doctor={selectedDoctorForBooking} 
           open={bookOpen} 
@@ -154,7 +159,7 @@ export default function DoctorsCatalog() {
   )
 }
 
-function DoctorCard({ doctor, onBook, onViewProfile }: { doctor: any, onBook: () => void, onViewProfile: () => void }) {
+function DoctorCard({ doctor, onBook, onViewProfile, isAdmin }: { doctor: any, onBook: () => void, onViewProfile: () => void, isAdmin: boolean }) {
   return (
     <Card elevation={1} sx={{ borderRadius: 4, height: '100%', display: 'flex', flexDirection: 'column' }}>
       <CardContent sx={{ p: 3, flex: 1, display: 'flex', flexDirection: 'column' }}>
@@ -199,9 +204,11 @@ function DoctorCard({ doctor, onBook, onViewProfile }: { doctor: any, onBook: ()
         </Box>
 
         <Box sx={{ display: 'flex', gap: 1 }}>
-          <Button variant="contained" fullWidth startIcon={<CalendarMonthIcon fontSize="small" />} onClick={onBook}>
-            Book
-          </Button>
+          {!isAdmin && (
+            <Button variant="contained" fullWidth startIcon={<CalendarMonthIcon fontSize="small" />} onClick={onBook}>
+              Book
+            </Button>
+          )}
           <Button variant="outlined" fullWidth startIcon={<RateReviewOutlinedIcon fontSize="small" />} onClick={onViewProfile}>
             Profile
           </Button>

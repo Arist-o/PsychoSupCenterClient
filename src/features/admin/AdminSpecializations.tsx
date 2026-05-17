@@ -11,7 +11,7 @@ export default function AdminSpecializations() {
 
     const handleAdd = () => {
         if (!newSpec.trim()) return;
-        createSpecializationMutation.mutate({ name: newSpec }, {
+        createSpecializationMutation.mutate({ name: newSpec, description: '' }, {
             onSuccess: () => {
                 setNewSpec('');
                 toast.success('Specialization added.');

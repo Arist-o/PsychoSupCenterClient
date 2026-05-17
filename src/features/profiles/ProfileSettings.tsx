@@ -55,7 +55,7 @@ export default function ProfileSettings() {
   };
 
   const updateProfileMutation = useMutation({
-      mutationFn: (data: ProfileFormValues) => agent.Users.update(currentUser?.id, data),
+      mutationFn: (data: ProfileFormValues) => agent.Users.update(currentUser?.id as string, data),
       onSuccess: () => {
           toast.success('Profile updated successfully!');
           userQuery.refetch();
