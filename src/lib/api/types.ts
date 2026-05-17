@@ -8,6 +8,7 @@ export interface User {
     photoUrl?: string;
     firstName?: string;
     lastName?: string;
+    age?: number;
     patientProfileId?: string;
     doctorProfileId?: string;
 }
@@ -32,6 +33,7 @@ export interface RegisterUserCommand {
     role: string;
     firstName: string;
     lastName: string;
+    age: number;
     patientType?: number;
     phoneNumber?: string;
 }
@@ -208,11 +210,17 @@ export interface AssignSpecializationDto {
     name: string;
 }
 
+export interface AssignSpecializationsDto {
+    specializationIds: string[];
+}
+
 export interface DoctorProfileResponseDto {
     id: string;
     userId: string;
     firstName: string;
     lastName: string;
+    email: string;
+    age: number;
     bio: string;
     status: string;
     averageRating: number;

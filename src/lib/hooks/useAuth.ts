@@ -3,6 +3,7 @@ import agent from '../api/agent';
 import { useStore } from '../stores/store';
 import { useNavigate } from 'react-router';
 import { AuthResponseDto } from '../api/types';
+import { toast } from 'react-toastify';
 
 export function useAuth() {
     const { commonStore, userStore } = useStore();
@@ -12,6 +13,13 @@ export function useAuth() {
     const handleAuthSuccess = (data: AuthResponseDto) => {
         // Backend returns AuthResponseDto
         const token = data.accessToken;
+        
+        if (!token) {
+            toast.info('Акаунт створено. Очікуйте підтвердження адміністратором.');
+            navigate('/login');
+            return;
+        }
+
         const user = {
             id: data.userId,
             email: data.email,

@@ -34,12 +34,24 @@ export function useAdmin() {
         onSuccess: () => queryClient.invalidateQueries({ queryKey: ['specializations'] })
     });
 
+    const approveDoctorMutation = useMutation({
+        mutationFn: (id: string) => agent.Admin.approveDoctor(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['users'] })
+    });
+
+    const assignDoctorSpecializationsMutation = useMutation({
+        mutationFn: ({ doctorId, dto }: { doctorId: string, dto: { specializationIds: string[] } }) => agent.Doctors.assignSpecializations(doctorId, dto),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['users'] })
+    });
+
     return {
         usersQuery,
         specializationsQuery,
         deleteUserMutation,
         createSpecializationMutation,
         deleteSpecializationMutation,
-        createAdminMutation
+        createAdminMutation,
+        approveDoctorMutation,
+        assignDoctorSpecializationsMutation
     };
 }

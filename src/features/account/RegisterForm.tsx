@@ -18,6 +18,7 @@ import { PatientType } from '../../lib/api/types';
 const registerSchema = z.object({
     firstName: z.string().min(1, 'First name is required'),
     lastName: z.string().min(1, 'Last name is required'),
+    age: z.coerce.number().min(1, 'Age must be valid'),
     email: z.string().email('Invalid email address'),
     password: z.string()
         .min(6, 'Password must be at least 6 characters')
@@ -177,6 +178,14 @@ export default observer(function RegisterForm() {
                                 />
                             </Grid>
                         </Grid>
+                        <TextField
+                            {...register('age')}
+                            label="Age"
+                            type="number"
+                            error={!!errors.age}
+                            helperText={errors.age?.message}
+                            fullWidth
+                        />
                         <TextField
                             {...register('phoneNumber')}
                             label="Phone Number"

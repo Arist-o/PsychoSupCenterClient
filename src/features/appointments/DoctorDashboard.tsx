@@ -35,6 +35,12 @@ export default function DoctorDashboard() {
     enabled: !!doctorProfileId
   });
 
+  const { data: doctorProfile } = useQuery({
+    queryKey: ['doctorProfile', doctorProfileId],
+    queryFn: () => agent.Doctors.getById(doctorProfileId!),
+    enabled: !!doctorProfileId
+  });
+
   // A simplistic mock for today's appts since real filtering would use dates
   const todayAppts = appointments.filter((a: any) => a.status === 'Scheduled' || a.status === 'Completed');
 
@@ -70,8 +76,8 @@ export default function DoctorDashboard() {
                 <Box sx={{ bgcolor: '#FEF5E7', p: 1.5, borderRadius: 3, color: 'secondary.main', display: 'flex' }}><StarIcon /></Box>
                 <Box>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <Typography variant="h4" sx={{ fontWeight: 700 }} color="secondary.dark">{0}</Typography>
-                    <Rating value={0} readOnly size="small" precision={0.1} />
+                    <Typography variant="h4" sx={{ fontWeight: 700 }} color="secondary.dark">{doctorProfile?.averageRating || 0}</Typography>
+                    <Rating value={doctorProfile?.averageRating || 0} readOnly size="small" precision={0.1} />
                   </Box>
                   <Typography variant="body2" color="text.secondary">Average Rating</Typography>
                 </Box>

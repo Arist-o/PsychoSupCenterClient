@@ -67,7 +67,7 @@ export default function TopHeader() {
         {/* Logo */}
         <Box
           sx={{ display: 'flex', alignItems: 'center', gap: 1, cursor: 'pointer', mr: 2 }}
-          onClick={() => navigate('/dashboard')}
+          onClick={() => navigate(currentRole === 'admin' ? '/admin' : '/dashboard')}
         >
           <PsychologyIcon sx={{ color: 'primary.main', fontSize: 32 }} />
           <Typography variant="h6" sx={{ color: 'primary.main', fontWeight: 700, display: { xs: 'none', sm: 'block' } }}>

@@ -4,13 +4,17 @@ import { DataGrid, GridColDef } from '@mui/x-data-grid';
 import DeleteIcon from '@mui/icons-material/Delete';
 import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
 import AddIcon from '@mui/icons-material/Add';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
 import { useAdmin } from '../../lib/hooks/useAdmin';
 import { toast } from 'react-toastify';
 import AssignDoctorDialog from './AssignDoctorDialog';
+import AssignSpecializationDialog from './AssignSpecializationDialog';
 
 export default function AdminUsers({ filterRole }: { filterRole?: string }) {
-    const { usersQuery, deleteUserMutation, createAdminMutation } = useAdmin();
+    const { usersQuery, deleteUserMutation, createAdminMutation, approveDoctorMutation } = useAdmin();
     const [assignPatient, setAssignPatient] = useState<any | null>(null);
+    const [assignSpecializationDoctor, setAssignSpecializationDoctor] = useState<any | null>(null);
     const [createAdminOpen, setCreateAdminOpen] = useState(false);
     const [adminForm, setAdminForm] = useState({ email: '', firstName: '', lastName: '', password: '' });
 
@@ -36,6 +40,7 @@ export default function AdminUsers({ filterRole }: { filterRole?: string }) {
     const columns: GridColDef[] = [
         { field: 'firstName', headerName: 'First Name', flex: 1 },
         { field: 'lastName', headerName: 'Last Name', flex: 1 },
+        { field: 'age', headerName: 'Age', width: 80 },
         { field: 'email', headerName: 'Email', flex: 1.5 },
         { 
             field: 'role', 
@@ -49,6 +54,20 @@ export default function AdminUsers({ filterRole }: { filterRole?: string }) {
             width: 120,
             renderCell: (params) => (
                 <Box sx={{ display: 'flex', gap: 1 }}>
+                    {params.row.role === 'Doctor' && !params.row.isActive && (
+                        <Tooltip title="Approve Doctor">
+                            <IconButton color="success" onClick={() => approveDoctorMutation.mutate(params.row.id, { onSuccess: () => toast.success('Doctor approved.') })}>
+                                <CheckCircleIcon fontSize="small" />
+                            </IconButton>
+                        </Tooltip>
+                    )}
+                    {params.row.role === 'Doctor' && params.row.isActive && params.row.doctorProfileId && (
+                        <Tooltip title="Manage Specializations">
+                            <IconButton color="secondary" onClick={() => setAssignSpecializationDoctor(params.row)}>
+                                <ManageAccountsIcon fontSize="small" />
+                            </IconButton>
+                        </Tooltip>
+                    )}
                     {params.row.role === 'Patient' && (
                         <Tooltip title="Assign Doctor">
                             <IconButton color="primary" onClick={() => setAssignPatient(params.row)}>
@@ -99,6 +118,14 @@ export default function AdminUsers({ filterRole }: { filterRole?: string }) {
                     patient={assignPatient} 
                     open={!!assignPatient} 
                     onClose={() => setAssignPatient(null)} 
+                />
+            )}
+
+            {assignSpecializationDoctor && (
+                <AssignSpecializationDialog
+                    doctor={assignSpecializationDoctor}
+                    open={!!assignSpecializationDoctor}
+                    onClose={() => setAssignSpecializationDoctor(null)}
                 />
             )}
 

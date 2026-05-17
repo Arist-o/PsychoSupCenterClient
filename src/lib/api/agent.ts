@@ -192,6 +192,7 @@ const Doctors = {
     create: (userId: string, profile: CreateDoctorProfileDto) => requests.post<DoctorProfileResponseDto>(`/Doctors/${userId}`, profile),
     update: (id: string, profile: UpdateDoctorProfileDto) => requests.put<DoctorProfileResponseDto>(`/Doctors/${id}`, profile),
     changeStatus: (id: string, status: DoctorStatus) => requests.patch<DoctorProfileResponseDto>(`/Doctors/${id}/status`, status),
+    assignSpecializations: (id: string, dto: { specializationIds: string[] }) => requests.post<boolean>(`/Doctors/${id}/specializations`, dto),
     delete: (id: string) => requests.del<boolean>(`/Doctors/${id}`)
 }
 
@@ -236,7 +237,8 @@ const Users = {
 
 const Admin = {
     getDashboardStats: () => requests.get<any>('/Admin/dashboard-stats'),
-    createAdmin: (dto: any) => requests.post<UserResponseDto>('/Admin/create-admin', dto)
+    createAdmin: (dto: any) => requests.post<UserResponseDto>('/Admin/create-admin', dto),
+    approveDoctor: (id: string) => requests.put<boolean>(`/Admin/approve-doctor/${id}`, {})
 }
 
 const agent = {

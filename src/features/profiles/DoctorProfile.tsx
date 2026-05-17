@@ -119,8 +119,8 @@ export default function DoctorProfile() {
                 Dr. {doctor.firstName} {doctor.lastName}
               </Typography>
               <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 1, mb: 1.5 }}>
-                {(doctor.specializations || []).map((s: string) => (
-                  <Chip key={s} label={s} color="primary" size="small" />
+                {(doctor.specializations || []).map((s: any) => (
+                  <Chip key={s.id || s} label={s.name || s} color="primary" size="small" />
                 ))}
               </Box>
               <Typography variant="body1" color="text.secondary" sx={{ mb: 2, maxWidth: 600 }}>
@@ -129,7 +129,7 @@ export default function DoctorProfile() {
               <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap', mb: 2.5 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                   <WorkHistoryIcon sx={{ fontSize: 18, color: 'primary.main' }} />
-                  <Typography variant="body2" sx={{ fontWeight: 600 }}>{doctor.experience || 0} years experience</Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>{doctor.experienceYears || 0} years experience, {doctor.age} years old</Typography>
                 </Box>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                   <SchoolIcon sx={{ fontSize: 18, color: 'primary.main' }} />

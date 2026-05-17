@@ -182,7 +182,7 @@ function DoctorCard({ doctor, onBook, onViewProfile, isAdmin }: { doctor: any, o
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
             <WorkHistoryIcon sx={{ fontSize: 16, color: 'text.secondary' }} />
-            <Typography variant="body2" color="text.secondary">{doctor.experienceYears} yrs exp.</Typography>
+            <Typography variant="body2" color="text.secondary">{doctor.experienceYears} yrs exp, {doctor.age} yrs old</Typography>
           </Box>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
             <Rating value={doctor.averageRating || 0} readOnly size="small" precision={0.1} />
